@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Meridian — Border Atelier v6</title>
+<html lang="en"><head><meta charset="utf-8"><title>Meridian — Border Atelier v7</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -139,14 +139,52 @@ details#lblBox summary{margin:2px 0 6px;color:var(--gold)}
 .pingr b{position:absolute;left:14px;top:-10px;background:var(--c);color:#fff;font-size:11px;padding:1px 6px;border-radius:8px;white-space:nowrap;text-shadow:0 0 2px #000}
 @keyframes pg{from{transform:scale(.3);opacity:1}to{transform:scale(2.6);opacity:0}}
 body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
+*{scrollbar-width:thin;scrollbar-color:#2c3d5f transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2c3d5f;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+input[type=number]{background:#18233a;color:var(--txt);border:1px solid #2c3d5f;border-radius:5px;padding:7px 8px;font:inherit;width:100%}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#side{background:linear-gradient(180deg,#131c2c,#0f1622)}
+#side header{background:linear-gradient(90deg,#1a2640,#131c2c)}
+#tabs{background:#0f1622}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;padding:7px 0 6px;letter-spacing:.3px}
+#tabs button i{font-style:normal;font-size:15px;line-height:1.1}
+#tabs button.on{background:#17233d;box-shadow:inset 0 -2px 0 var(--gold)}
+.sec h3{cursor:default}
+.sec h3.collapsible{cursor:pointer;justify-content:flex-start;gap:6px;user-select:none}
+.sec h3.collapsible::before{content:'▾';color:var(--mut);width:10px}
+.sec.closed h3.collapsible::before{content:'▸'}
+.sec.closed .sbody{display:none}.sec h3 span{margin-left:auto}
+.sec h3:hover{color:#e8c872}
+button{box-shadow:0 1px 0 #0006}button:active{transform:translateY(1px)}
+.tools button{border-radius:7px}.tools button.on{box-shadow:0 0 0 1px var(--acc),0 0 12px #4b8bd655}
+#resizer{width:6px;margin-left:-3px;margin-right:-3px;cursor:col-resize;z-index:50;position:relative;flex:none}
+#resizer:hover,#resizer.drag{background:#c9a24a66}
+#dock{position:absolute;left:10px;top:92px;z-index:900;display:flex;flex-direction:column;gap:3px;padding:5px;background:#0d121bdd;border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(6px);box-shadow:0 4px 18px #0007}
+#dock button{width:34px;height:34px;padding:0;font-size:16px;border-radius:7px;background:transparent;border:1px solid transparent;display:flex;align-items:center;justify-content:center;box-shadow:none}
+#dock button:hover{background:#22345a;border-color:#2c3d5f}#dock button.on{background:#244a7a;border-color:var(--acc);box-shadow:0 0 10px #4b8bd655}
+#dock i.sep{height:1px;background:var(--line);margin:3px 4px}
+#tipBar{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);z-index:890;background:#0d121bdd;border:1px solid var(--line);color:#c9d2e3;border-radius:20px;padding:6px 16px;font-size:12px;max-width:70%;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none}
+#tipBar.show{opacity:1}
+#divTip{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:895;background:#101a2bf0;border:1px solid var(--gold);border-radius:8px;padding:5px 12px;font-size:12px;display:none;pointer-events:none}
+#toast{animation:tin .18s ease-out;box-shadow:0 6px 22px #0009}@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+#coords{font-variant-numeric:tabular-nums}
+#cmdk{position:fixed;inset:0;z-index:4000;background:#000a;display:none;align-items:flex-start;justify-content:center;padding-top:12vh}
+#cmdk .box{width:560px;max-width:92vw;background:#101a2b;border:1px solid var(--gold);border-radius:12px;box-shadow:0 18px 60px #000c;overflow:hidden}
+#cmdIn{width:100%;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:14px 16px;font-size:15px;background:#0d1524}
+#cmdList{max-height:50vh;overflow:auto}
+.cmdi{display:flex;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}.cmdi.sel,.cmdi:hover{background:#223457}
+.cmdi .ci2{width:22px;text-align:center}.cmdi .ct{margin-left:auto;font-size:10px;color:var(--mut);letter-spacing:1px}
+.cmdhint{padding:7px 16px;font-size:10px;color:var(--mut);border-top:1px solid var(--line)}
+#rgList .item .a{font-size:10px;color:var(--mut)}
+kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;font-size:10px}
 </style></head><body>
 <div id="map"><div id="toast"></div><div id="coords"></div><div id="modebar">Mode: Select</div>
 <div id="mapbtns"><button id="sbToggle" title="Hide / show panel (H)">☰</button><button id="helpBtn" title="Shortcuts (?)">?</button></div>
-<input type="search" id="geo" placeholder="🔎 Go to place…"><div id="measOut"></div></div>
+<input type="search" id="geo" placeholder="🔎 Go to place…"><div id="measOut"></div><div id="dock"></div><div id="tipBar"></div><div id="divTip"></div></div>
 
 <div id="side">
-<header><div style="font-size:26px">🧭</div><div><b>Meridian</b><small>BORDER ATELIER · WORLD · MULTIPLAYER · v6</small></div></header>
-<div id="tabs"><button data-tab="tools" class="on">🛠 Tools</button><button data-tab="layers">📚 Layers</button><button data-tab="presets">✨ Presets</button><button data-tab="view">🗺 View</button><button data-tab="party">👥 Party<span id="chatBadge" style="display:none"></span></button></div>
+<header><div style="font-size:26px">🧭</div><div><b>Meridian</b><small>BORDER ATELIER · WORLD · MULTIPLAYER · v7</small></div></header>
+<div id="tabs"><button data-tab="tools" class="on"><i>🛠</i>Tools</button><button data-tab="layers"><i>📚</i>Layers</button><button data-tab="regions"><i>🗾</i>Regions</button><button data-tab="presets"><i>✨</i>Presets</button><button data-tab="view"><i>🗺</i>View</button><button data-tab="party"><i>👥</i>Party<span id="chatBadge" style="display:none"></span></button></div>
 <div id="scroll">
 
 <!-- ============ TOOLS ============ -->
@@ -161,6 +199,7 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <button id="tClaim" title="C"><b>🏳</b>Claim</button>
 <button id="tIsland" title="I"><b>🏝</b>Island</button>
 <button id="tDetach" title="X"><b>✂</b>Detach</button>
+<button id="tRegion" title="G"><b>🗾</b>Regions</button>
 <button id="tPin" title="P"><b>📍</b>Landmark</button>
 <button id="tMeasure" title="M"><b>📏</b>Measure</button></div>
 <div class="row" style="margin-top:6px"><button id="undo" title="Ctrl+Z">↶ Undo</button><button id="redo" title="Ctrl+Y / Ctrl+Shift+Z">↷ Redo</button><button id="fit">🌍</button></div>
@@ -183,6 +222,13 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <div id="islWrap" style="display:none"><div id="islTarget" class="lbl"></div>
 <label class="chk"><input type="checkbox" id="islMove" checked> Take the island from its current owner</label>
 <div style="font-size:10px;color:var(--mut);line-height:1.4">Select a nation first, then click islands/landmasses: they become part of that nation (same name, color and borders) — not a colony.</div></div>
+<div id="divWrap" style="display:none"><div class="lbl">Click a state / province / region</div>
+<select id="divMode"><option value="own">Claim as its own territory</option><option value="add">Add to the selected nation</option><option value="pick">Pick several, then create…</option></select>
+<div class="row" style="margin-top:6px"><span class="l80">As type</span><select id="divType"><option value="province">Province</option><option value="region">Region</option><option value="country">Country</option><option value="colony">Colony</option></select></div>
+<label class="chk"><input type="checkbox" id="divFolder" checked> Put in a folder named after the country</label>
+<div id="divPicks" style="font-size:11px;color:var(--mut)"></div>
+<div class="row"><button id="divMakeOne">✔ One territory</button><button id="divMakeEach">✔ Each separately</button><button id="divClear">Clear</button></div>
+<div style="font-size:10px;color:var(--mut);line-height:1.4">Data comes from the Regions tab. Right-drag a box to claim many at once.</div></div>
 <div class="row" id="pinWrap" style="display:none"><select id="pinIcon"><option>📍</option><option>⭐</option><option>🏛️</option><option>🏰</option><option>🏙️</option><option>⚓</option><option>✈️</option><option>⛰️</option><option>⚔️</option><option>🛢️</option><option>⚛️</option><option>🚩</option></select></div></div>
 
 <div class="sec" id="selSec" style="display:none"><h3>SELECTED <span id="selArea" style="color:var(--mut)"></span></h3>
@@ -215,6 +261,9 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <div class="row"><span class="l80">Outline</span><input type="color" id="lHalo" value="#000000" style="flex:none"><input type="range" id="lHaloW" min="0" max="8" step="0.5" value="1.5"></div>
 <div class="row"><button id="lContrast">◐ Auto contrast</button><button id="lReset">↺ Reset name</button></div>
 <div style="font-size:10px;color:var(--mut)">With a territory selected, drag <b>Aa</b> on the map to move its name and <b>⟳</b> to rotate it.</div></details>
+<div class="lbl">Regions</div>
+<div class="row"><span class="l80">Divide into</span><input type="number" id="divN" min="2" max="80" value="6"><button id="btnDivide" style="flex:none">Auto-divide</button></div>
+<div class="row"><button id="btnRealDiv" title="Clips the real states/provinces to this territory">🏛 Fill with real states / provinces</button></div>
 <div class="row"><button id="splitParts" title="Turn each landmass into its own territory">✂ Split parts</button><button id="lblReset" title="Put the label back in the default spot">Aa Reset label</button></div>
 <div class="lbl">Shape tools</div>
 <div class="mini"><button id="bFront">⬆ Front</button><button id="bBack">⬇ Back</button><button id="tSimp" title="Reduce number of points">Simplify</button><button id="tSmooth" title="Round off corners">Smooth</button>
@@ -244,6 +293,29 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <div id="list" style="padding:4px 10px 10px"></div>
 <div class="sec"><h3>LANDMARKS (<span id="mcnt">0</span>)</h3></div>
 <div id="mlist" style="padding:4px 10px 10px"></div>
+</div>
+
+<!-- ============ REGIONS ============ -->
+<div class="tab" id="tab-regions">
+<div class="sec"><h3>STATES / PROVINCES DATA</h3>
+<select id="adm1Src" style="width:100%"><option value="off">Not loaded</option><option value="major">Major countries — 50m (2 MB, ~300 divisions)</option><option value="full">Whole world — 10m (39 MB, 4,600+ divisions)</option></select>
+<div id="adm1Stat" class="netinfo" style="margin-top:6px">Choose a data set to load states, provinces and regions.</div>
+<label class="chk"><input type="checkbox" id="adm1Show"> Show division borders on the map</label>
+<label class="chk"><input type="checkbox" id="adm1Names" checked> Show division names (zoom in)</label>
+<label class="chk"><input type="checkbox" id="adm1Tint"> Tint each division</label>
+<label class="chk"><input type="checkbox" id="snapA" checked> Snap to division borders</label>
+<div class="row"><span class="l80">Line width</span><input type="range" id="adm1W" min="0.5" max="3" step="0.25" value="1"><input type="color" id="adm1C" value="#ffffff" style="flex:none"></div></div>
+<div class="sec"><h3>BROWSE &amp; CLAIM</h3>
+<input type="search" id="rgSearch" placeholder="Search any state / province…">
+<select id="rgCountry" style="width:100%;margin-top:6px"><option value="">Choose a country…</option></select>
+<div id="rgList" style="max-height:250px;overflow:auto;margin:6px 0"></div>
+<div class="row"><button id="rgAll">Select all</button><button id="rgNone">None</button><button id="rgZoom">🔍 Zoom country</button></div>
+<div class="row"><button id="rgEach">🏳 Claim ticked (each)</button><button id="rgOne">🏳 Claim ticked (one)</button></div>
+<div class="row"><button id="rgCountryAll" class="on">🏛 Claim country + all its divisions</button></div>
+<label class="chk"><input type="checkbox" id="rgFolder" checked> Put divisions in a folder named after the country</label>
+<label class="chk"><input type="checkbox" id="rgShades" checked> Color divisions in shades of the new-territory color</label>
+<label class="chk"><input type="checkbox" id="rgOutline"> Outline only (no fill on divisions)</label></div>
+<div class="sec"><h3>MORE WAYS</h3><div style="font-size:11px;color:var(--mut);line-height:1.5">• Press <kbd>G</kbd> or use the 🗾 tool, then click any state to claim it.<br>• Right-click a real country → <b>Claim with its states / provinces</b>.<br>• Right-click your own territory → <b>Fill with real states / provinces</b> or <b>Auto-divide</b> (great for fictional lands).<br>• Right-drag a box to claim every division inside it.<br>• Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search countries, states and commands.</div></div>
 </div>
 
 <!-- ============ PRESETS ============ -->
@@ -336,12 +408,14 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <div class="row"><span>Background</span><select id="xBg"><option value="tiles" selected>Real earth map (current base map)</option><option value="ocean">Flat ocean color</option><option value="transparent">Transparent</option></select></div>
 <label class="chk"><input type="checkbox" id="xBorders" checked> Real country borders</label>
 <label class="chk"><input type="checkbox" id="xRealN"> Real country names</label>
+<label class="chk"><input type="checkbox" id="xDivs"> State / province borders</label>
 <label class="chk"><input type="checkbox" id="xLabels" checked> Territory labels</label>
 <label class="chk"><input type="checkbox" id="xMarks" checked> Landmarks</label>
 <label class="chk"><input type="checkbox" id="xLegend"> Legend (countries &amp; colors)</label>
 <input type="text" id="xTitle" placeholder="Title (optional)" style="margin:6px 0">
 <div id="xInfo"></div><div id="xProg"></div>
 <div class="row"><button id="xGo" class="on">⬇ Export PNG</button><button id="xSvg">SVG</button><button id="xCancel">Close</button></div></div></div>
+<div id="cmdk"><div class="box"><input type="text" id="cmdIn" placeholder="Type a command, territory, country or state…" autocomplete="off"><div id="cmdList"></div><div class="cmdhint">↑↓ navigate · Enter run · Shift+Enter claim · Esc close</div></div></div>
 <div id="help"><div><h3 style="margin-top:0;color:var(--gold)">Keyboard shortcuts</h3><table>
 <tr><td><kbd>V</kbd> Select</td><td><kbd>D</kbd> Polygon</td></tr>
 <tr><td><kbd>F</kbd> Freehand</td><td><kbd>R</kbd> Rectangle</td></tr>
@@ -353,6 +427,7 @@ body.ro #tab-tools .tools button:not(#tSelect):not(#tMeasure){opacity:.35}
 <tr><td><kbd>Enter</kbd> Finish shape</td><td><kbd>Esc</kbd> Cancel / deselect</td></tr>
 <tr><td><kbd>Backspace</kbd> Remove last point</td><td><kbd>Shift</kbd> (hold) No snapping</td></tr>
 <tr><td><kbd>H</kbd> Hide panel</td><td><kbd>?</kbd> This help</td></tr>
+<tr><td><kbd>G</kbd> States / provinces tool</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd> Command palette</td></tr>
 <tr><td colspan="2"><b>Right-click</b> anything for a menu • <b>right-drag</b> a box to select the territories, islands and landmarks inside (Ctrl/Shift adds to the selection).</td></tr>
 <tr><td colspan="2">Ctrl / Shift-click territories to multi-select, then Merge / Subtract / Intersect / Carve.</td></tr></table>
 <p style="color:var(--mut);margin-bottom:0">Click anywhere to close.</p></div></div>
@@ -388,7 +463,7 @@ let countries=[],bordersLayer=null,countryLabels=L.layerGroup(),snapPts=[],grid=
 const PC=()=>window.polygonClipping;
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
 function toast(m,t=2400){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',t)}
-const TOOLS={select:'tSelect',draw:'tDraw',free:'tFree',rect:'tRect',circle:'tCircle',claim:'tClaim',island:'tIsland',detach:'tDetach',pin:'tPin',measure:'tMeasure'};
+const TOOLS={select:'tSelect',draw:'tDraw',free:'tFree',rect:'tRect',circle:'tCircle',claim:'tClaim',island:'tIsland',detach:'tDetach',region:'tRegion',pin:'tPin',measure:'tMeasure'};
 const HINTS={select:'Click a territory to select it (Ctrl/Shift-click for several). Double-click or press E to edit its points.',
  draw:'Click to place points (click the first point to close). Enter / double-click finishes, Backspace or Ctrl+Z removes the last point.',
  free:'Hold the mouse and draw an outline. Points snap to nearby borders when released.',
@@ -397,7 +472,8 @@ const HINTS={select:'Click a territory to select it (Ctrl/Shift-click for severa
  pin:'Click the map to place a landmark. Drag to move, double-click to rename, right-click to delete.',
  measure:'Click points to measure distance. Backspace removes the last point, Esc clears.',
  island:'Annex islands: select a nation, then click any landmass (real island or another territory\'s part) to make it part of that nation.',
- detach:'Click a landmass of a territory to split it off as its own territory.'};
+ detach:'Click a landmass of a territory to split it off as its own territory.',
+ region:'Click a state / province / region to claim it (load the data in the Regions tab first). Right-drag a box to claim many at once.'};
 
 /* ================= geometry ================= */
 function polysOf(g){return g.type==='Polygon'?[g.coordinates]:g.coordinates}
@@ -590,14 +666,14 @@ function renderHistory(){const h=$('hist');if(!h)return;h.innerHTML='';
  undoS.slice(-30).reverse().forEach((e,i)=>{const r=document.createElement('div');r.innerHTML=`<span>↶ ${esc(e.label)}</span>`;r.onclick=()=>{for(let k=0;k<=i;k++)undo()};h.appendChild(r)})}
 
 /* ================= modes ================= */
-function setMode(m){if(readOnly&&!['select','measure'].includes(m)){toast('View-only: ask the host for edit rights');m='select'}mode=m;stopEdit();cancelDraw();clearMeasure();clearCombo();
+function setMode(m){if(readOnly&&!['select','measure'].includes(m)){toast('View-only: ask the host for edit rights');m='select'}mode=m;stopEdit();cancelDraw();clearMeasure();clearCombo();clearDivPicks();
  Object.keys(TOOLS).forEach(k=>$(TOOLS[k]).classList.toggle('on',k===m));
  document.body.className='m-'+m;$('hint').textContent=HINTS[m];updateModebar();
- $('drawBtns').style.display=m==='draw'?'flex':'none';$('addWrap').style.display=m==='claim'?'flex':'none';$('pinWrap').style.display=m==='pin'?'flex':'none';$('comboWrap').style.display=m==='claim'?'block':'none';$('islWrap').style.display=m==='island'?'block':'none';updateIslTarget();
+ $('drawBtns').style.display=m==='draw'?'flex':'none';$('addWrap').style.display=m==='claim'?'flex':'none';$('pinWrap').style.display=m==='pin'?'flex':'none';$('comboWrap').style.display=m==='claim'?'block':'none';$('islWrap').style.display=m==='island'?'block':'none';$('divWrap').style.display=m==='region'?'block':'none';document.querySelectorAll('#dock [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===m));showTip(HINTS[m]);updateIslTarget();
  map.getContainer().style.cursor=m==='select'?'':'crosshair';hoverLayer.clearLayers();
  if(m==='claim'&&!countries.length)toast('Country data still loading…');
  sendCurNow()}
-function updateModebar(){const names={select:'Select',draw:'Polygon',free:'Freehand',rect:'Rectangle',circle:'Circle',claim:'Claim',island:'Island',detach:'Detach',pin:'Landmark',measure:'Measure'};
+function updateModebar(){const names={select:'Select',draw:'Polygon',free:'Freehand',rect:'Rectangle',circle:'Circle',claim:'Claim',island:'Island',detach:'Detach',region:'Regions',pin:'Landmark',measure:'Measure'};
  $('modebar').textContent='Tool: '+names[mode]+(readOnly?'  ·  👁 View-only':'')+(party?`  ·  Party ${partyCode} (${Object.keys(users).length})`:'')}
 Object.keys(TOOLS).forEach(k=>$(TOOLS[k]).onclick=()=>setMode(k));
 $('fit').onclick=()=>map.fitBounds([[-60,-170],[78,170]]);
@@ -614,11 +690,11 @@ function snapInfo(ll,exclude,off){
  const p=map.latLngToContainerPoint(ll);
  const a=map.containerPointToLatLng([p.x-R,p.y+R]),b=map.containerPointToLatLng([p.x+R,p.y-R]);
  const win=L.latLngBounds(a,b),la0=win.getSouth(),la1=win.getNorth(),lo0=win.getWest(),lo1=win.getEast();
- const useR=$('snapR').checked&&countries.length;
+ const useR=$('snapR').checked&&countries.length;const useA=$('snapA').checked&&ADM1.show&&ADM1.feats.length;
  if($('snapV').checked){let best=null,bd=R*R+1;
   const test=c=>{if(c[0]<lo0||c[0]>lo1||c[1]<la0||c[1]>la1)return;if(exclude&&exclude.has(c))return;
    const q=map.latLngToContainerPoint([c[1],c[0]]);const dd=(q.x-p.x)**2+(q.y-p.y)**2;if(dd<bd){bd=dd;best=c}};
-  snapPts.forEach(test);if(useR)countries.forEach(f=>{if(f._b.intersects(win))f._v.forEach(test)});
+  snapPts.forEach(test);if(useR)countries.forEach(f=>{if(f._b.intersects(win))f._v.forEach(test)});if(useA)ADM1.feats.forEach(f=>{if(f._b.intersects(win))polysOf(f.geometry).forEach(pp=>pp.forEach(r=>r.forEach(test)))});
   if(best)return {c:[best[0],best[1]],s:true,k:'v'}}
  if($('snapE').checked){let bd=R*R+1,bc=null;
   const seg=(s0,s1)=>{if((s0[0]<lo0&&s1[0]<lo0)||(s0[0]>lo1&&s1[0]>lo1)||(s0[1]<la0&&s1[1]<la0)||(s0[1]>la1&&s1[1]>la1))return;
@@ -628,7 +704,7 @@ function snapInfo(ll,exclude,off){
    const qx=pa.x+t*dx,qy=pa.y+t*dy,dd=(p.x-qx)**2+(p.y-qy)**2;if(dd<bd){bd=dd;bc=[qx,qy]}};
   const rings=gs=>polysOf(gs).forEach(pp=>pp.forEach(r=>{for(let i=0;i<r.length-1;i++)seg(r[i],r[i+1])}));
   items.forEach(d=>{if(!d.hidden&&d.bb&&d.bb.intersects(win))rings(d.geo)});
-  if(useR)countries.forEach(f=>{if(f._b.intersects(win))rings(f.geometry)});
+  if(useR)countries.forEach(f=>{if(f._b.intersects(win))rings(f.geometry)});if(useA)ADM1.feats.forEach(f=>{if(f._b.intersects(win))rings(f.geometry)});
   if(bc){const q=map.containerPointToLatLng(bc);return {c:[q.lng,q.lat],s:true,k:'e'}}}
  if(g>0)return {c:[Math.round(ll.lng/g)*g,Math.round(ll.lat/g)*g],s:true,k:'g'};
  return {c:[ll.lng,ll.lat],s:false}}
@@ -636,7 +712,7 @@ function showSnap(r){if(r&&r.s){snapMark.setLatLng([r.c[1],r.c[0]]);snapMark.set
 
 /* ================= creating territories ================= */
 function autoName(){const t=$('type').value;return t[0].toUpperCase()+t.slice(1)+' '+(items.filter(x=>x.type===t).length+1)}
-function place(geo,label,nameOverride){
+function place(geo,label,nameOverride,typeOverride,folderOverride){
  snapshot(label);const ov=$('ovl').value;
  if(ov!=='allow'){if(!PC())toast('Overlap library not loaded — shape added as-is');else try{
   const bb=bounds(geo),near=items.filter(d=>!d.hidden&&d.bb&&d.bb.intersects(bb));
@@ -644,7 +720,7 @@ function place(geo,label,nameOverride){
    if(!r.length){undoS.pop();toast('Shape is completely covered by existing territories');return null}geo=fromMP(r)}
   else if(ov==='carve')near.forEach(d=>{const r=PC().difference(polysOf(d.geo),polysOf(geo));if(!r.length)remove(d.id);else{d.geo=fromMP(r);render(d);pubUp(d)}})
  }catch(err){toast('Overlap handling failed — shape added as-is')}}
- const d=add({name:nameOverride||$('name').value.trim()||autoName(),color:$('color').value,type:$('type').value,geo});
+ const d=add({name:nameOverride||$('name').value.trim()||autoName(),color:$('color').value,type:typeOverride||$('type').value,geo,folder:folderOverride});
  applyNewPreset(d);$('name').value='';if($('autoCol').checked)setC('color',nextColor());return d}
 function ringFrom(points){return points.concat([points[0].slice()])}
 function finishFrom(points,label,name){if(points.length<3){toast('Need at least 3 points');return false}
@@ -751,7 +827,7 @@ function loadCountries(kind){const tok=++loadTok;if(kind==='high')toast('Loading
  fetch(DETAIL[kind]).then(r=>r.json()).then(j=>{if(tok!==loadTok)return;
   if(bordersLayer&&map.hasLayer(bordersLayer))map.removeLayer(bordersLayer);countryLabels.clearLayers();
   countries=j.features.filter(f=>f.geometry&&f.geometry.coordinates&&f.geometry.coordinates.length);
-  countries.forEach(f=>{const p=f.properties||{};f._name=p.name||p.NAME_LONG||p.NAME||p.ADMIN||'Unknown';
+  countries.forEach(f=>{const p=f.properties||{};f._name=p.name||p.NAME_LONG||p.NAME||p.ADMIN||'Unknown';f._cc=(f.id&&String(f.id).length===3&&f.id!=='-99')?String(f.id):(p.ADM0_A3||p.ISO_A3||'');
    f._b=bounds(f.geometry);f._v=[];polysOf(f.geometry).forEach(pp=>pp.forEach(r=>r.forEach(c=>f._v.push(c))));
    f._area=areaOf(f.geometry);const lp=labelPoint(f.geometry);
    L.marker(lp,{pane:'labels',interactive:false,icon:L.divIcon({className:'tlabel',html:`<span style="font-size:11px;font-weight:500;opacity:.9;text-shadow:0 0 3px #000,0 0 5px #000">${esc(f._name)}</span>`,iconSize:[0,0]})}).addTo(countryLabels)});
@@ -776,16 +852,18 @@ map.on('click',e=>{const sh=e.originalEvent.shiftKey;
   else{const d=place(geo,'Claim '+f._name,$('name').value.trim()||f._name);if(d){select(d.id);toast('Claimed '+f._name)}}}
  else if(mode==='pin'){const c=snapInfo(e.latlng,null,sh).c;snapshot('Add landmark');
   marks.push({id:uid(),name:$('name').value.trim()||'Landmark '+(marks.length+1),emoji:$('pinIcon').value,ll:[c[1],c[0]]});$('name').value='';renderMarks();pubMarks();refreshList()}
+ else if(mode==='region'){regionClick(e.latlng)}
  else if(mode==='island'){annexIsland(e.latlng)}
  else if(mode==='detach'){detachIsland(e.latlng)}
  else if(mode==='measure'){measPts.push(snapInfo(e.latlng,null,sh).c.reverse());drawMeasure()}
  else if(mode==='select'&&(selId||multi.size)&&!(e.originalEvent.ctrlKey||sh))select(null)});
 map.on('dblclick',()=>{if(mode==='draw'){pts.pop();finishDraw()}});
 let mmT=0;
-map.on('mousemove',e=>{$('coords').textContent=e.latlng.lat.toFixed(2)+'°, '+e.latlng.lng.toFixed(2)+'°';sendCur(e.latlng);
+map.on('mousemove',e=>{$('coords').textContent=e.latlng.lat.toFixed(2)+'°, '+e.latlng.lng.toFixed(2)+'°  ·  z'+map.getZoom()+'  ·  '+items.length+' territories';sendCur(e.latlng);
  if(mode==='draw'||mode==='measure'||mode==='pin'){const r=snapInfo(e.latlng,null,e.originalEvent.shiftKey);showSnap(r);
   if(mode==='draw'){preview.clearLayers();if(pts.length)L.polyline([[pts[pts.length-1][1],pts[pts.length-1][0]],[r.c[1],r.c[0]]],{pane:'draft',interactive:false,color:$('color').value,weight:2,dashArray:'3 6'}).addTo(preview)}
   return}
+ if(mode==='region'){hoverDivision(e.latlng);return}
  if(mode==='island'||mode==='detach'){hoverIsland(e.latlng);return}
  if(mode!=='claim'||!countries.length)return;const n=Date.now();if(n-mmT<40)return;mmT=n;
  const f=countryAt(e.latlng);hoverLayer.clearLayers();
@@ -801,9 +879,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Shift')shiftDown=true;
  if(ctrl&&k==='z'&&!e.shiftKey){e.preventDefault();if(mode==='draw'&&pts.length){pts.pop();redrawDraft()}else if(mode==='measure'&&measPts.length){measPts.pop();drawMeasure()}else undo()}
  else if(ctrl&&(k==='y'||(e.shiftKey&&k==='z'))){e.preventDefault();redo()}
  else if(ctrl&&k==='s'){e.preventDefault();$('save').click()}
+ else if(ctrl&&k==='k'){e.preventDefault();openCmd()}
  else if(ctrl)return;
  else if(k==='enter'&&mode==='draw')finishDraw();
- else if(k==='escape'){$('help').style.display='none';$('expDlg').style.display='none';cancelDraw();clearMeasure();clearCombo();stopEdit();if(mode!=='select')setMode('select');else select(null)}
+ else if(k==='escape'){$('help').style.display='none';$('expDlg').style.display='none';$('cmdk').style.display='none';cancelDraw();clearMeasure();clearCombo();stopEdit();if(mode!=='select')setMode('select');else select(null)}
  else if(k==='backspace'&&mode==='draw'){pts.pop();redrawDraft()}
  else if(k==='backspace'&&mode==='measure'){measPts.pop();drawMeasure()}
  else if(k==='delete'&&(selId||multi.size))deleteSel();
@@ -811,7 +890,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Shift')shiftDown=true;
  else if(k==='b'){$('realB').checked=!$('realB').checked;$('realB').onchange()}
  else if(k==='h')toggleSide();
  else if(k==='?'||(k==='/'&&e.shiftKey))$('help').style.display='flex';
- else{const mp={v:'select',d:'draw',f:'free',r:'rect',o:'circle',c:'claim',i:'island',x:'detach',p:'pin',m:'measure'};if(mp[k])setMode(mp[k])}});
+ else{const mp={v:'select',d:'draw',f:'free',r:'rect',o:'circle',c:'claim',i:'island',x:'detach',g:'region',p:'pin',m:'measure'};if(mp[k])setMode(mp[k])}});
 document.addEventListener('keyup',e=>{if(e.key==='Shift')shiftDown=false});
 
 /* ================= grid ================= */
@@ -1220,7 +1299,7 @@ function expGeom(){const view=$('xScope').value==='view';let w=-180,e=180,n=85.0
  const ox=px(w),oy=py(n),H=Math.max(1,Math.round(py(s)-oy));return {W,H,Wl,ox,oy,px,py}}
 function updateExpInfo(){const g=expGeom(),mp=g.W*g.H/1e6,bad=g.W*g.H>150e6;
  $('xInfo').className=bad?'bad':'';$('xInfo').textContent=g.W+' × '+g.H+' px  ('+mp.toFixed(1)+' megapixels)'+(bad?' — too large, pick a smaller width or "Current view"':'');$('xGo').disabled=bad}
-function openExport(){if($('base').value!=='Blank')$('xBg').value='tiles';$('xBorders').checked=$('realB').checked;$('xRealN').checked=$('realN').checked;$('xProg').textContent='';$('expDlg').style.display='flex';updateExpInfo()}
+function openExport(){$('xDivs').checked=!!(ADM1.show&&ADM1.feats.length);if($('base').value!=='Blank')$('xBg').value='tiles';$('xBorders').checked=$('realB').checked;$('xRealN').checked=$('realN').checked;$('xProg').textContent='';$('expDlg').style.display='flex';updateExpInfo()}
 ['xScope','xW'].forEach(i=>$(i).onchange=updateExpInfo);
 $('xCancel').onclick=()=>$('expDlg').style.display='none';
 $('expDlg').addEventListener('mousedown',e=>{if(e.target===$('expDlg'))$('expDlg').style.display='none'});
@@ -1256,6 +1335,7 @@ $('xGo').onclick=async()=>{const g=expGeom();if(g.W*g.H>150e6)return;window._exp
   if(bg==='tiles'&&TILEDEF[$('base').value]){const def=TILEDEF[$('base').value];ctx.save();ctx.filter=filterCSS();ctx.globalAlpha=$('fOp').value/100;let okr=await drawTiles(ctx,g,def,prog);attr=def.a;if(okr<.2&&def!==TILEDEF.Streets){toast('That map source blocked the export — using OpenStreetMap tiles instead',4500);await drawTiles(ctx,g,TILEDEF.Streets,prog);attr=TILEDEF.Streets.a}ctx.restore()}
   await preloadFonts();prog('Drawing borders…');
   if($('xBorders').checked&&countries.length){ctx.beginPath();countries.forEach(f=>pathGeo(ctx,f.geometry,X,Y));ctx.strokeStyle='rgba(244,241,232,.8)';ctx.lineWidth=Math.max(1,1.1*k);ctx.lineJoin='round';ctx.stroke()}
+  if($('xDivs').checked&&ADM1.feats.length){prog('Drawing states / provinces…');ctx.beginPath();ADM1.feats.forEach(f=>pathGeo(ctx,f.geometry,X,Y));ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(.8,.8*k);ctx.setLineDash([4*k,3*k]);ctx.lineJoin='round';ctx.stroke();ctx.restore()}
   const vis=items.filter(d=>!d.hidden);
   vis.forEach(d=>{ctx.beginPath();pathGeo(ctx,d.geo,X,Y);ctx.save();
    if(d.pattern&&d.pattern!=='solid'){ctx.fillStyle=ctx.createPattern(cvPattern(d.pattern,d.color,k),'repeat');ctx.globalAlpha=1}else{ctx.fillStyle=d.color;ctx.globalAlpha=fa(d)}
@@ -1649,6 +1729,7 @@ function ctxTerritory(d,x,y,hit){if(!multi.has(d.id)&&selId!==d.id)select(d.id);
   L2.push({icon:'✂',label:'Detach this landmass as its own territory',dis:!multi_,fn:()=>detachIsland(hit.ll)});}
  if(one)L2.push({icon:'⛓',label:'Merge whole territory into…',dis:!others.length,sub:others.map(t=>({label:t.name,fn:()=>mergeInto(d,t)}))});
  if(many)L2.push({icon:'⛓',label:'Merge '+ds.length+' territories into one',fn:()=>boolOp('union')},{icon:'✂',label:'Subtract others from primary',fn:()=>boolOp('difference')},{icon:'∩',label:'Intersect',fn:()=>boolOp('intersection')});
+ L2.push({icon:'🏛',label:'Fill with real states / provinces',dis:many,fn:()=>fillReal(d)},{icon:'🔷',label:'Auto-divide into regions…',dis:many,fn:()=>{const n=prompt('How many regions?','6');if(n)autoDivide(d,+n)}});
  L2.push({icon:'✂',label:'Split into parts',dis:many||polysOf(d.geo).length<2,fn:()=>$('splitParts').click()},
   {icon:'⧉',label:'Duplicate',dis:many,fn:()=>$('dup').click()},
   {icon:'⬆',label:'Bring to front',dis:many,fn:()=>$('bFront').click()},{icon:'⬇',label:'Send to back',dis:many,fn:()=>$('bBack').click()},{sep:1},
@@ -1662,6 +1743,7 @@ function ctxCountry(f,ll,x,y){const t=get(selId)&&multi.size<2?get(selId):null;
   {icon:'🏳',label:'Claim '+f._name,fn:()=>{const d=place(JSON.parse(JSON.stringify(f.geometry)),'Claim '+f._name,f._name);if(d)select(d.id)}},
   {icon:'＋',label:t?'Add whole country to '+t.name:'Add whole country to selected nation',dis:!t,fn:()=>addCountryTo(t,f)},
   {icon:'🏝',label:t?'Add just this landmass to '+t.name:'Claim just this landmass',fn:()=>annexIsland(ll)},
+  {icon:'🏛',label:'Claim with its states / provinces',fn:()=>claimCountryWithDivs(f)},
   {icon:'⛓',label:'Pick for combining',fn:()=>{setMode('claim');$('combo').checked=true;comboToggle(f)}},
   {sep:1},{icon:'🔍',label:'Zoom to country',fn:()=>map.fitBounds(f._b,{maxZoom:7,padding:[40,40]})}])}
 
@@ -1705,6 +1787,7 @@ function ctxFolder(f,x,y){selFolder=f.id;refreshList();const its=folderItems(f.i
  {icon:'🗑',label:'Delete folder + contents',danger:1,fn:()=>$('fDelAll').click()}])}
 function ctxAt(ll,x,y){const hit=landmassAt(ll,false);
  if(hit){hit.ll=ll;ctxTerritory(hit.item,x,y,hit);return}
+ const dv=ADM1.show&&ADM1.feats.length?divisionAt(ll):null;if(dv){ctxDivision(dv,ll,x,y);return}
  const f=countries.length?countryAt(ll):null;if(f)ctxCountry(f,ll,x,y);else ctxMap(ll,x,y)}
 
 /* ----- right-drag box select ----- */
@@ -1732,8 +1815,8 @@ function boxResult(a,c,ev){const b=L.latLngBounds(a,c),pre=get(selId)&&multi.siz
   {icon:'🚫',label:'Hide '+ts.length,fn:()=>{ts.forEach(d=>setHidden(d,true));rebuildSnap();select(null)}},
   {icon:'🗑',label:'Delete '+ts.length+' territories',danger:1,fn:deleteSel})}
  if(mk.length)list.push({sep:1},{icon:'🗑',label:'Delete '+mk.length+' landmark'+(mk.length>1?'s':''),danger:1,fn:()=>{snapshot('Delete landmarks');marks=marks.filter(m=>!mk.includes(m));renderMarks();pubMarks();refreshList()}});
- list.push({sep:1},{icon:'🔍',label:'Zoom to box',fn:()=>map.fitBounds(b)},{icon:'✖',label:'Dismiss',fn:()=>{}});
- if(!ts.length&&!lms.length&&!mk.length)list.splice(1,0,{icon:'∅',label:'Nothing inside this box',dis:true,fn:()=>{}});
+ addDivMenu(list,b,pre);list.push({sep:1},{icon:'🔍',label:'Zoom to box',fn:()=>map.fitBounds(b)},{icon:'✖',label:'Dismiss',fn:()=>{}});
+ if(!ts.length&&!lms.length&&!mk.length&&!boxDivisions(b).length)list.splice(1,0,{icon:'∅',label:'Nothing inside this box',dis:true,fn:()=>{}});
  showMenu(ev.clientX,ev.clientY,list)}
 function startRight(ev){const cont=map.getContainer(),rect=()=>cont.getBoundingClientRect();const sx=ev.clientX,sy=ev.clientY;let dragging=false;
  const mv=e=>{if(!dragging&&Math.hypot(e.clientX-sx,e.clientY-sy)<6)return;dragging=true;const r=rect();
@@ -1750,6 +1833,220 @@ ctxEl.addEventListener('contextmenu',e=>e.preventDefault());
 map.getContainer().addEventListener('mousedown',e=>{if(e.button===2&&!e.target.closest('.leaflet-control,#geo,#mapbtns'))e.preventDefault()},true);
 
 buildPresetUI();refreshFolderSelects();loadSettings();
+
+
+/* ===================================================================== */
+/* ============ v7: states / provinces / regions + new UI =============== */
+/* ===================================================================== */
+const ADM1={feats:[],byCode:new Map(),byName:new Map(),names:new Map(),src:'off',show:false,tok:0};
+map.createPane('adm1').style.zIndex=445;map.getPane('adm1').style.pointerEvents='none';
+const ADM1_URLS={major:['https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_1_states_provinces.geojson','https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces.geojson'],
+ full:['https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson','https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_10m_admin_1_states_provinces.geojson']};
+const hashS=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
+const clone=g=>JSON.parse(JSON.stringify(g));
+function hexToHsl(hex){const n=parseInt(hex.slice(1),16);const r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
+ if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s*100,l*100]}
+function shadeOf(base,i){try{const [h,s,l]=hexToHsl(base);const dh=((i*37)%26)-13,dl=(((i*13)%5)-2)*6;return hsl2hex((h+dh+360)%360,Math.max(32,Math.min(82,s)),Math.max(30,Math.min(72,l+dl)))}catch(e){return base}}
+function folderQuiet(name){let f=folders.find(x=>x.name===name);if(!f){f={id:uid(),name,open:false};folders.push(f)}return f.id}
+function addBulk(o){const d={id:uid(),name:o.name,color:o.color,type:o.type,geo:o.geo,stroke:null,alpha:o.alpha==null?null:o.alpha,lcolor:null,pattern:'solid',note:o.note||'',lpos:null,hidden:false};copyExtra(d,o);if(o.folder===undefined)d.folder=null;items.push(d);render(d);return d}
+function finishBulk(made){bulkMode=false;rebuildSnap();pubFolders();made.forEach(x=>pubUp(x));refreshList()}
+function setAdm1Stat(t){$('adm1Stat').textContent=t}
+
+/* ---------- data loading ---------- */
+async function fetchJSONcached(url){let res=null;
+ try{if(window.caches){const c=await caches.open('meridian-geo');res=await c.match(url);if(!res){const net=await fetch(url);if(!net.ok)throw new Error('HTTP '+net.status);try{await c.put(url,net.clone())}catch(e){}res=net}}}catch(e){res=null}
+ if(!res){res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status)}return await res.json()}
+async function loadAdm1(kind){const tok=++ADM1.tok;
+ if(kind==='off'){ADM1.feats=[];ADM1.byCode.clear();ADM1.byName.clear();ADM1.names.clear();ADM1.src='off';adm1Layer.redraw();populateCountrySelect();renderRgList();setAdm1Stat('Choose a data set to load states, provinces and regions.');return}
+ setAdm1Stat('Downloading '+(kind==='full'?'~39 MB (cached for next time)':'~2 MB')+'…');
+ try{let j=null,err=null;for(const u of ADM1_URLS[kind]){try{j=await fetchJSONcached(u);break}catch(e){err=e}}if(!j)throw err||new Error('download failed');
+  if(tok!==ADM1.tok)return;setAdm1Stat('Processing '+j.features.length+' divisions…');await sleep(30);
+  const feats=[],byCode=new Map(),byName=new Map(),names=new Map();
+  for(let i=0;i<j.features.length;i++){const f=j.features[i];if(!f.geometry||!f.geometry.coordinates||!['Polygon','MultiPolygon'].includes(f.geometry.type))continue;const p=f.properties||{};
+   f._name=p.name||p.name_en||p.NAME||'Unnamed';f._type=p.type_en||p.type||'Region';f._cname=p.admin||p.ADMIN||'';f._cc=p.adm0_a3||p.ADM0_A3||p.iso_a3||'';
+   f._b=bounds(f.geometry);f._area=areaOf(f.geometry);f._h=hashS(f._name+f._cc);f._i=feats.length;feats.push(f);
+   if(!byCode.has(f._cc))byCode.set(f._cc,[]);byCode.get(f._cc).push(f);const nk=f._cname.toLowerCase();if(!byName.has(nk))byName.set(nk,[]);byName.get(nk).push(f);names.set(f._cc,f._cname);
+   if(i%500===0)await sleep(0)}
+  if(tok!==ADM1.tok)return;ADM1.feats=feats;ADM1.byCode=byCode;ADM1.byName=byName;ADM1.names=names;ADM1.src=kind;
+  populateCountrySelect();renderRgList();adm1Layer.redraw();setAdm1Stat('✔ '+feats.length+' divisions in '+byCode.size+' countries loaded.');savePrefs()}
+ catch(e){setAdm1Stat('Could not load: '+e.message+' (check your internet connection)');toast('Could not load states / provinces',4000)}}
+$('adm1Src').onchange=()=>{const v=$('adm1Src').value;if(v!=='off'){$('adm1Show').checked=true;ADM1.show=true}loadAdm1(v);savePrefs()};
+$('adm1Show').onchange=()=>{ADM1.show=$('adm1Show').checked;if(ADM1.show&&!ADM1.feats.length&&$('adm1Src').value==='off'){$('adm1Src').value='major';loadAdm1('major')}adm1Layer.redraw();savePrefs()};
+['adm1Names','adm1Tint','adm1W','adm1C','snapA'].forEach(i=>{$(i).addEventListener('input',()=>{adm1Layer.redraw();savePrefs()});$(i).addEventListener('change',()=>{adm1Layer.redraw();savePrefs()})});
+function savePrefs(){try{localStorage.setItem('meridian_adm1',JSON.stringify({src:$('adm1Src').value,show:$('adm1Show').checked,names:$('adm1Names').checked,tint:$('adm1Tint').checked,w:$('adm1W').value,c:$('adm1C').value,snap:$('snapA').checked}))}catch(e){}}
+
+/* ---------- canvas layer (fast, decimated) ---------- */
+const Adm1Layer=L.Layer.extend({
+ onAdd(m){this._m=m;const c=this._c=document.createElement('canvas');c.style.position='absolute';c.style.pointerEvents='none';m.getPane('adm1').appendChild(c);
+  this._f=()=>this.redraw();this._zs=()=>{c.style.visibility='hidden'};m.on('moveend zoomend resize viewreset',this._f);m.on('zoomstart',this._zs);this.redraw()},
+ onRemove(m){m.off('moveend zoomend resize viewreset',this._f);m.off('zoomstart',this._zs);this._c.remove()},
+ redraw(){const m=this._m;if(!m)return;const c=this._c,size=m.getSize(),pad=.25,dpr=window.devicePixelRatio||1;
+  const pw=Math.round(size.x*(1+2*pad)),ph=Math.round(size.y*(1+2*pad));const tl=m.containerPointToLayerPoint([-size.x*pad,-size.y*pad]).round();
+  c.width=pw*dpr;c.height=ph*dpr;c.style.width=pw+'px';c.style.height=ph+'px';L.DomUtil.setPosition(c,tl);c.style.visibility='visible';
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,pw,ph);
+  const z=m.getZoom();if(!ADM1.show||!ADM1.feats.length||z<(ADM1.src==='full'?3:2))return;
+  const S=256*Math.pow(2,z),po=m.getPixelOrigin(),ox=po.x+tl.x,oy=po.y+tl.y;
+  const px=lng=>(lng+180)/360*S-ox,py=lat=>{const sn=Math.sin(Math.max(-85.05,Math.min(85.05,lat))*Math.PI/180);return (.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*S-oy};
+  const vb=m.getBounds().pad(pad),w=+$('adm1W').value,col=$('adm1C').value,tint=$('adm1Tint').checked,names=$('adm1Names').checked&&z>=(ADM1.src==='full'?5:4);
+  const vis=[];ADM1.feats.forEach(f=>{if(!f._b.intersects(vb))return;const w2=(f._b.getEast()-f._b.getWest())/360*S,h2=Math.abs(py(f._b.getSouth())-py(f._b.getNorth()));if(w2<2&&h2<2)return;f._pw=w2;vis.push(f)});
+  const path=f=>{polysOf(f.geometry).forEach(pp=>pp.forEach(r=>{let lx=1e9,ly=1e9,first=true;for(let i=0;i<r.length;i++){const x=px(r[i][0]),y=py(r[i][1]);if(first){ctx.moveTo(x,y);lx=x;ly=y;first=false}else if((x-lx)*(x-lx)+(y-ly)*(y-ly)>=.8){ctx.lineTo(x,y);lx=x;ly=y}}ctx.closePath()}))};
+  if(tint)vis.forEach(f=>{ctx.beginPath();path(f);ctx.fillStyle='hsla('+(f._h%360)+',65%,58%,.2)';ctx.fill('evenodd')});
+  ctx.beginPath();vis.forEach(path);ctx.strokeStyle=col;ctx.globalAlpha=.7;ctx.lineWidth=w;ctx.setLineDash([3,3]);ctx.lineJoin='round';ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  if(names){ctx.font='600 11px '+$('fontSel').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';const used=[];
+   vis.sort((a,b)=>b._area-a._area).forEach(f=>{if(f._pw<46)return;const lp=f._lp||(f._lp=labelPoint(f.geometry)),x=px(lp[1]),y=py(lp[0]);if(x<0||y<0||x>pw||y>ph)return;
+    const tw=ctx.measureText(f._name).width+4;const r={x:x-tw/2,y:y-7,w:tw,h:14};if(used.some(u=>r.x<u.x+u.w&&r.x+r.w>u.x&&r.y<u.y+u.h&&r.y+r.h>u.y))return;used.push(r);
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(f._name,x,y);ctx.fillStyle='#fff';ctx.fillText(f._name,x,y)})}}});
+const adm1Layer=new Adm1Layer().addTo(map);
+
+/* ---------- lookups ---------- */
+function divisionsOf(f){const a=ADM1.byCode.get(f._cc);if(a&&a.length)return a;return ADM1.byName.get((f._name||'').toLowerCase())||[]}
+function divisionAt(ll){if(!ADM1.feats.length)return null;const pt=[ll.lng,ll.lat];let hit=null;for(const f of ADM1.feats){if(!f._b.contains(ll))continue;if(inGeom(pt,f.geometry)&&(!hit||f._area<hit._area))hit=f}return hit}
+function boxDivisions(b){if(!ADM1.feats.length)return [];const out=[];for(const f of ADM1.feats){if(!b.intersects(f._b))continue;if(b.contains(f._b)||b.contains(f._b.getCenter()))out.push(f);if(out.length>400)break}return out}
+const countryOfDiv=f=>countries.find(c=>c._cc&&c._cc===f._cc)||countries.find(c=>(c._name||'').toLowerCase()===f._cname.toLowerCase())||null;
+const nationFor=f=>items.find(x=>x.type==='country'&&x.name.toLowerCase()===f._cname.toLowerCase())||null;
+
+/* ---------- claiming ---------- */
+function divFolderFor(f){return $('divFolder').checked?folderQuiet(f._cname||'Divisions'):undefined}
+function claimOne(f,typ,folderId){const nat=nationFor(f);const d=place(clone(f.geometry),'Claim '+f._name,f._name,typ||$('divType').value,folderId);
+ if(d&&nat){d.color=shadeOf(nat.color,f._h%9);render(d);pubUp(d);refreshList()}return d}
+function addDivToNation(t,f){snapshot('Add '+f._name+' to '+t.name);const g=clone(f.geometry);
+ try{t.geo=PC()?fromMP(PC().union(polysOf(t.geo),polysOf(g))):{type:'MultiPolygon',coordinates:polysOf(t.geo).concat(polysOf(g))}}catch(e){t.geo={type:'MultiPolygon',coordinates:polysOf(t.geo).concat(polysOf(g))}}
+ t.lpos=null;render(t);pubUp(t);select(t.id);toast('Added '+f._name+' to '+t.name)}
+function claimDivisions(list,o){o=o||{};if(!list.length)return [];snapshot(o.label||'Claim '+list.length+' divisions');bulkMode=true;const made=[];
+ try{const base=o.color||$('color').value;const fid=o.folder===undefined?($('rgFolder').checked?folderQuiet(o.folderName||list[0]._cname||'Divisions'):undefined):o.folder;
+  if(o.one){let g;try{g=PC()?fromMP(PC().union(...list.map(f=>polysOf(f.geometry)))):{type:'MultiPolygon',coordinates:list.flatMap(f=>polysOf(f.geometry))}}catch(e){g={type:'MultiPolygon',coordinates:list.flatMap(f=>polysOf(f.geometry))}}
+   made.push(addBulk({name:o.name||$('name').value.trim()||list[0]._cname+' region',color:base,type:o.type||'country',geo:clone(g),folder:fid}))}
+  else list.forEach((f,i)=>{const nat=nationFor(f);made.push(addBulk({name:f._name,color:nat?shadeOf(nat.color,i):($('rgShades').checked?shadeOf(base,i):nextColor()),type:o.type||'province',geo:clone(f.geometry),folder:fid,alpha:$('rgOutline').checked?0:null}))})}
+ finally{finishBulk(made)}toast('Created '+made.length+' territor'+(made.length>1?'ies':'y'));if(made.length===1)select(made[0].id);return made}
+function claimCountryWithDivs(f){const dvs=divisionsOf(f);
+ if(!dvs.length){if(!ADM1.feats.length){toast('Load states / provinces first (Regions tab)');showTab('regions')}else toast('No division data for '+f._name);return null}
+ snapshot('Claim '+f._name+' + divisions');bulkMode=true;const made=[];const base=$('color').value;
+ try{const nation=addBulk({name:f._name,color:base,type:'country',geo:clone(f.geometry),alpha:.3,folder:undefined});made.push(nation);
+  const fid=$('rgFolder').checked?folderQuiet(f._name+' — divisions'):undefined;
+  dvs.forEach((dv,i)=>made.push(addBulk({name:dv._name,color:$('rgShades').checked?shadeOf(base,i):nextColor(),type:'province',geo:clone(dv.geometry),folder:fid,alpha:$('rgOutline').checked?0:.4})))}
+ finally{finishBulk(made)}if($('autoCol').checked)setC('color',nextColor());select(made[0].id);toast('Claimed '+f._name+' with '+dvs.length+' divisions');return made}
+async function fillReal(d){if(!ADM1.feats.length){toast('Load states / provinces first (Regions tab)');showTab('regions');return}if(!PC())return toast('Boolean library not loaded');
+ const cands=ADM1.feats.filter(f=>f._b.intersects(d.bb));if(!cands.length)return toast('No real divisions overlap this territory');
+ snapshot('Fill '+d.name+' with real divisions');toast('Clipping '+cands.length+' divisions…',60000);bulkMode=true;const made=[],P=polysOf(d.geo),fid=folderQuiet(d.name+' — divisions');let n=0,k=0;
+ try{for(const f of cands){try{const r=PC().intersection(polysOf(f.geometry),P);if(r.length){const g=fromMP(r),a=areaOf(g);if(a>Math.max(15,f._area*.04)&&a>(d._a||1)*.004)made.push(addBulk({name:f._name,color:shadeOf(d.color,k++),type:'province',geo:g,folder:fid,alpha:.4}))}}catch(e){}if(++n%5===0)await sleep(0)}}
+ finally{finishBulk(made)}toast(made.length?'Created '+made.length+' divisions inside '+d.name:'No division covers enough of this territory',3500)}
+function clipHP(poly,a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny,out=[];
+ for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],fp=f(p),fq=f(q);if(fp<=0)out.push(p);if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return out}
+function autoDivide(d,n){n=Math.max(2,Math.min(80,Math.round(n)||6));if(!PC())return toast('Boolean library not loaded');
+ const polys=polysOf(d.geo),bbs=polys.map(p=>ringBB(p[0])),areas=polys.map(p=>ringArea(p[0])),tot=areas.reduce((a,b)=>a+b,0)||1,samples=[],want=Math.max(500,n*50);let guard=0;
+ while(samples.length<want&&guard++<want*80){let r=Math.random()*tot,i=0;while(i<areas.length-1&&r>areas[i]){r-=areas[i];i++}const bb=bbs[i],x=bb.getWest()+Math.random()*(bb.getEast()-bb.getWest()),y=bb.getSouth()+Math.random()*(bb.getNorth()-bb.getSouth()),p=polys[i];
+  if(pip([x,y],p[0])&&!p.slice(1).some(h=>pip([x,y],h)))samples.push([x,y])}
+ if(samples.length<n)return toast('Territory too small to divide');
+ const k0=Math.cos(d.bb.getCenter().lat*Math.PI/180),S=samples.map(([x,y])=>[x*k0,y]);let C=[S[Math.floor(Math.random()*S.length)].slice()];
+ while(C.length<n){let best=null,bd=-1;for(let t=0;t<40;t++){const c=S[Math.floor(Math.random()*S.length)];let m=1e18;C.forEach(q=>{m=Math.min(m,(c[0]-q[0])**2+(c[1]-q[1])**2)});if(m>bd){bd=m;best=c}}C.push(best.slice())}
+ for(let it=0;it<10;it++){const sum=C.map(()=>[0,0,0]);S.forEach(s0=>{let bi=0,bd=1e18;C.forEach((c,i)=>{const dd=(s0[0]-c[0])**2+(s0[1]-c[1])**2;if(dd<bd){bd=dd;bi=i}});sum[bi][0]+=s0[0];sum[bi][1]+=s0[1];sum[bi][2]++});C=C.map((c,i)=>sum[i][2]?[sum[i][0]/sum[i][2],sum[i][1]/sum[i][2]]:c)}
+ const bb=d.bb.pad(.5),box=[[bb.getWest()*k0,bb.getSouth()],[bb.getEast()*k0,bb.getSouth()],[bb.getEast()*k0,bb.getNorth()],[bb.getWest()*k0,bb.getNorth()]];
+ snapshot('Auto-divide '+d.name);bulkMode=true;const made=[],fid=folderQuiet(d.name+' — regions');
+ try{C.forEach((c,i)=>{let poly=box;for(let j=0;j<C.length&&poly.length>2;j++){if(j!==i)poly=clipHP(poly,c,C[j])}if(poly.length<3)return;
+  const ring=poly.map(([x,y])=>[x/k0,y]);ring.push(ring[0].slice());
+  try{const r=PC().intersection(polys,[[ring]]);if(r.length)made.push(addBulk({name:d.name+' '+(made.length+1),color:shadeOf(d.color,i),type:'province',geo:fromMP(r),folder:fid,alpha:.4}))}catch(e){}})}
+ finally{finishBulk(made)}toast(made.length?'Divided '+d.name+' into '+made.length+' regions':'Could not divide this shape')}
+$('btnDivide').onclick=()=>{const d=get(selId);if(d)autoDivide(d,+$('divN').value);else toast('Select a territory first')};
+$('btnRealDiv').onclick=()=>{const d=get(selId);if(d)fillReal(d);else toast('Select a territory first')};
+
+/* ---------- region tool ---------- */
+let divPicks=[];const pickLayer=L.layerGroup().addTo(map);
+function drawPicks(){pickLayer.clearLayers();divPicks.forEach(f=>L.geoJSON(f,{pane:'draft',interactive:false,style:{color:'#ffd76a',weight:3,fillColor:$('color').value,fillOpacity:.45}}).addTo(pickLayer));
+ $('divPicks').textContent=divPicks.length?divPicks.length+' picked: '+divPicks.map(f=>f._name).slice(0,12).join(', ')+(divPicks.length>12?'…':''):''}
+function clearDivPicks(){divPicks=[];pickLayer.clearLayers();const e=$('divPicks');if(e)e.textContent=''}
+$('divClear').onclick=clearDivPicks;
+$('divMakeOne').onclick=()=>{if(!divPicks.length)return toast('Pick some divisions first');claimDivisions(divPicks,{one:true,type:$('divType').value==='province'?'country':$('divType').value,name:$('name').value.trim()||prompt('Name for the new territory',divPicks[0]._cname+' region')||undefined});clearDivPicks()};
+$('divMakeEach').onclick=()=>{if(!divPicks.length)return toast('Pick some divisions first');claimDivisions(divPicks,{type:$('divType').value});clearDivPicks()};
+function regionClick(ll){if(!ADM1.feats.length){toast('Load states / provinces first (Regions tab)');showTab('regions');return}
+ const f=divisionAt(ll);if(!f)return toast('No state / province here');const md=$('divMode').value;
+ if(md==='pick'){const i=divPicks.indexOf(f);if(i>=0)divPicks.splice(i,1);else divPicks.push(f);drawPicks();return}
+ if(md==='add'){const t=get(selId)&&multi.size<2?get(selId):null;if(!t)return toast('Select a nation first, then click divisions to add');addDivToNation(t,f);return}
+ const d=claimOne(f,$('divType').value,divFolderFor(f));if(d){select(d.id);toast('Claimed '+f._name)}}
+let hdT=0;
+function hoverDivision(ll){const n=Date.now();if(n-hdT<40)return;hdT=n;hoverLayer.clearLayers();const f=divisionAt(ll),tip=$('divTip');
+ if(!f){tip.style.display='none';return}tip.style.display='block';tip.innerHTML='<b>'+esc(f._name)+'</b> · '+esc(f._type)+' · '+esc(f._cname)+' · '+fmtA(f._area);
+ L.geoJSON(f,{pane:'draft',interactive:false,style:{color:'#ffd76a',weight:3,fillColor:'#ffd76a',fillOpacity:.35}}).addTo(hoverLayer)}
+map.on('mouseout',()=>{$('divTip').style.display='none'});
+function ctxDivision(f,ll,x,y){const t=get(selId)&&multi.size<2?get(selId):null,c=countryOfDiv(f),sib=divisionsOf({_cc:f._cc,_name:f._cname});
+ showMenu(x,y,[...modeItems(),{header:f._name+'  ·  '+f._type+'  ·  '+f._cname},
+  {icon:'🏳',label:'Claim '+f._name,fn:()=>{const d=claimOne(f,'province',divFolderFor(f));if(d)select(d.id)}},
+  {icon:'＋',label:t?'Add to '+t.name:'Add to selected nation',dis:!t,fn:()=>addDivToNation(t,f)},
+  {icon:'⛓',label:divPicks.includes(f)?'Unpick':'Pick for combining',fn:()=>{setMode('region');$('divMode').value='pick';const i=divPicks.indexOf(f);if(i>=0)divPicks.splice(i,1);else divPicks.push(f);drawPicks()}},
+  {sep:1},
+  {icon:'🏛',label:'Claim all '+sib.length+' in '+f._cname+' (each)',dis:sib.length<2,fn:()=>claimDivisions(sib,{folderName:f._cname})},
+  {icon:'🏛',label:'Claim '+f._cname+' with all its divisions',dis:!c,fn:()=>claimCountryWithDivs(c)},
+  {sep:1},{icon:'🔍',label:'Zoom to '+f._name,fn:()=>map.fitBounds(f._b,{maxZoom:9,padding:[40,40]})}])}
+function addDivMenu(list,b,pre){const dv=ADM1.show?boxDivisions(b):[];if(!dv.length)return;
+ list.push({sep:1},{header:'🗾 '+dv.length+' states / provinces inside'},
+  {icon:'🏳',label:'Claim '+dv.length+' divisions (each)',fn:()=>claimDivisions(dv,{folderName:dv[0]._cname})},
+  {icon:'🏳',label:'Claim them as ONE territory',fn:()=>claimDivisions(dv,{one:true,folderName:dv[0]._cname})});
+ if(pre)list.push({icon:'＋',label:'Add all '+dv.length+' to '+pre.name,fn:()=>{snapshot('Add divisions to '+pre.name);try{pre.geo=PC()?fromMP(PC().union(polysOf(pre.geo),...dv.map(f=>polysOf(f.geometry)))):{type:'MultiPolygon',coordinates:polysOf(pre.geo).concat(...dv.map(f=>polysOf(f.geometry)))}}catch(e){toast('Failed: '+e.message);return}pre.lpos=null;render(pre);pubUp(pre);select(pre.id)}})}
+
+/* ---------- browse tab ---------- */
+function populateCountrySelect(){const sel=$('rgCountry'),cur=sel.value;const arr=[...ADM1.byCode.entries()].map(([c,l])=>[ADM1.names.get(c)||c,c,l.length]).sort((a,b)=>a[0].localeCompare(b[0]));
+ sel.innerHTML='<option value="">Choose a country…</option>'+arr.map(a=>`<option value="${esc(a[1])}">${esc(a[0])} (${a[2]})</option>`).join('');if(arr.some(a=>a[1]===cur))sel.value=cur}
+function renderRgList(){const q=$('rgSearch').value.trim().toLowerCase(),code=$('rgCountry').value;let list=[];
+ if(q)list=ADM1.feats.filter(f=>(f._name+' '+f._cname).toLowerCase().includes(q)).slice(0,120);else if(code)list=ADM1.byCode.get(code)||[];
+ const box=$('rgList');if(!list.length){box.innerHTML='<div class="netinfo">'+(ADM1.feats.length?'Pick a country or search above.':'Load a data set first.')+'</div>';return}
+ box.innerHTML=list.map(f=>`<div class="item" data-i="${f._i}"><input type="checkbox" class="mchk" data-i="${f._i}"><span class="n">${esc(f._name)}</span><span class="a">${esc(f._type)}${q?' · '+esc(f._cname):''}</span></div>`).join('')}
+$('rgList').addEventListener('click',e=>{const row=e.target.closest('.item');if(!row||e.target.matches('input'))return;const f=ADM1.feats[+row.dataset.i];if(!f)return;map.fitBounds(f._b,{maxZoom:9,padding:[60,60]});
+ hoverLayer.clearLayers();L.geoJSON(f,{pane:'draft',interactive:false,style:{color:'#ffd76a',weight:3,fillOpacity:.3}}).addTo(hoverLayer);setTimeout(()=>hoverLayer.clearLayers(),2200)});
+$('rgCountry').onchange=()=>{$('rgSearch').value='';renderRgList()};$('rgSearch').oninput=renderRgList;
+const rgTicked=()=>[...document.querySelectorAll('#rgList input:checked')].map(i=>ADM1.feats[+i.dataset.i]).filter(Boolean);
+$('rgAll').onclick=()=>document.querySelectorAll('#rgList input').forEach(i=>i.checked=true);$('rgNone').onclick=()=>document.querySelectorAll('#rgList input').forEach(i=>i.checked=false);
+$('rgEach').onclick=()=>{const l=rgTicked();if(!l.length)return toast('Tick some divisions first');claimDivisions(l,{folderName:l[0]._cname})};
+$('rgOne').onclick=()=>{const l=rgTicked();if(!l.length)return toast('Tick some divisions first');claimDivisions(l,{one:true,folderName:l[0]._cname})};
+const rgCountryFeat=()=>{const code=$('rgCountry').value;if(!code)return null;return countries.find(c=>c._cc===code)||countries.find(c=>(c._name||'').toLowerCase()===(ADM1.names.get(code)||'').toLowerCase())||null};
+$('rgCountryAll').onclick=()=>{const f=rgCountryFeat();if(f)claimCountryWithDivs(f);else{const code=$('rgCountry').value;const l=ADM1.byCode.get(code);if(l&&l.length)claimDivisions(l,{folderName:l[0]._cname});else toast('Choose a country first')}};
+$('rgZoom').onclick=()=>{const l=ADM1.byCode.get($('rgCountry').value);if(!l)return toast('Choose a country first');let b=L.latLngBounds();l.forEach(f=>b.extend(f._b));map.fitBounds(b,{padding:[40,40]})};
+
+/* ---------- UI: dock, tips, resizer, collapsible sections ---------- */
+const DOCK=[['select','🖱','Select (V)'],['draw','✎','Polygon (D)'],['free','〰','Freehand (F)'],['rect','▭','Rectangle (R)'],['circle','◯','Circle (O)'],['claim','🏳','Claim country (C)'],['region','🗾','States / provinces (G)'],['island','🏝','Annex island (I)'],['detach','✂','Detach (X)'],['pin','📍','Landmark (P)'],['measure','📏','Measure (M)']];
+$('dock').innerHTML=DOCK.map(d=>`<button data-tool="${d[0]}" title="${d[2]}">${d[1]}</button>`).join('')+'<i class="sep"></i><button id="dUndo" title="Undo (Ctrl+Z)">↶</button><button id="dRedo" title="Redo (Ctrl+Y)">↷</button><button id="dCmd" title="Command palette (Ctrl+K)">⌘</button>';
+$('dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool)setMode(b.dataset.tool);else if(b.id==='dUndo')undo();else if(b.id==='dRedo')redo();else if(b.id==='dCmd')openCmd()});
+['mousedown','dblclick','contextmenu','wheel'].forEach(ev=>$('dock').addEventListener(ev,e=>e.stopPropagation()));
+let tipT=0;function showTip(t){const el=$('tipBar');if(!el||!t)return;el.textContent=t;el.classList.add('show');clearTimeout(tipT);tipT=setTimeout(()=>el.classList.remove('show'),6500)}
+{const rz=document.createElement('div');rz.id='resizer';$('side').before(rz);let w=+localStorage.getItem('meridian_sidew')||0;if(w>=300&&w<=720)$('side').style.width=w+'px';
+ rz.addEventListener('pointerdown',e=>{e.preventDefault();rz.classList.add('drag');const mv=ev=>{const nw=Math.max(300,Math.min(720,innerWidth-ev.clientX));$('side').style.width=nw+'px';map.invalidateSize()};
+  const up=()=>{rz.classList.remove('drag');window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);try{localStorage.setItem('meridian_sidew',parseInt($('side').style.width))}catch(e){}};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)})}
+{let closed={};try{closed=JSON.parse(localStorage.getItem('meridian_closed'))||{}}catch(e){}
+ document.querySelectorAll('.sec').forEach(sec=>{const h=sec.querySelector(':scope>h3');if(!h)return;const key=h.textContent.replace(/[^A-Za-z /&]/g,'').trim().slice(0,24);
+  const body=document.createElement('div');body.className='sbody';while(h.nextSibling)body.appendChild(h.nextSibling);sec.appendChild(body);h.classList.add('collapsible');if(closed[key])sec.classList.add('closed');
+  h.addEventListener('click',e=>{if(e.target.closest('button,input,select,a'))return;sec.classList.toggle('closed');closed[key]=sec.classList.contains('closed');try{localStorage.setItem('meridian_closed',JSON.stringify(closed))}catch(er){}})})}
+
+/* ---------- command palette ---------- */
+let cmdSel=0,cmdRes=[];
+function staticCmds(){const c=[];const T=(k,n,ic)=>c.push({ic,label:'Tool: '+n,t:'TOOL',run:()=>setMode(k)});
+ [['select','Select','🖱'],['draw','Polygon','✎'],['free','Freehand','〰'],['rect','Rectangle','▭'],['circle','Circle','◯'],['claim','Claim country','🏳'],['region','States / provinces','🗾'],['island','Annex island','🏝'],['detach','Detach','✂'],['pin','Landmark','📍'],['measure','Measure','📏']].forEach(a=>T(a[0],a[1],a[2]));
+ [['tools','Tools'],['layers','Layers'],['regions','Regions'],['presets','Presets'],['view','View'],['party','Party']].forEach(a=>c.push({ic:'▤',label:'Open tab: '+a[1],t:'TAB',run:()=>showTab(a[0])}));
+ c.push({ic:'💾',label:'Save map file',t:'ACTION',run:()=>$('save').click()},{ic:'🖼',label:'Export image…',t:'ACTION',run:openExport},{ic:'↶',label:'Undo',t:'ACTION',run:undo},{ic:'↷',label:'Redo',t:'ACTION',run:redo},
+  {ic:'🌍',label:'Reset view',t:'ACTION',run:()=>$('fit').click()},{ic:'☰',label:'Hide / show panel',t:'ACTION',run:toggleSide},
+  {ic:'🗺',label:'Toggle real country borders',t:'ACTION',run:()=>{$('realB').checked=!$('realB').checked;$('realB').onchange()}},
+  {ic:'🗾',label:'Toggle state / province borders',t:'ACTION',run:()=>{$('adm1Show').checked=!$('adm1Show').checked;$('adm1Show').onchange()}},
+  {ic:'🎉',label:'Host a party',t:'PARTY',run:()=>{showTab('party');hostParty()}});
+ Object.keys(THEMES).forEach(k=>c.push({ic:'🎨',label:'Theme: '+THEMES[k].n,t:'THEME',run:()=>applyTheme(k)}));
+ ['Satellite','Terrain','Dark','Streets','Topo','Light','Blank'].forEach(b=>c.push({ic:'🗺',label:'Base map: '+b,t:'BASE',run:()=>{$('base').value=b;$('base').onchange();saveSettings()}}));return c}
+function cmdSearch(q){q=q.trim().toLowerCase();const res=[];const score=l=>{l=l.toLowerCase();const i=l.indexOf(q);return i<0?-1:i===0?0:1};
+ if(!q){return staticCmds().slice(0,12)}
+ staticCmds().forEach(c=>{const s=score(c.label);if(s>=0)res.push([s,c])});
+ items.forEach(d=>{const s=score(d.name);if(s>=0)res.push([s+.2,{ic:'▣',label:d.name,t:'TERRITORY',run:()=>{select(d.id);map.fitBounds(d.bb,{maxZoom:7,padding:[40,40]})}}])});
+ countries.forEach(f=>{const s=score(f._name);if(s>=0)res.push([s+.4,{ic:'🌍',label:f._name,t:'COUNTRY',run:()=>map.fitBounds(f._b,{maxZoom:7,padding:[40,40]}),alt:()=>claimCountryWithDivs(f)||place(clone(f.geometry),'Claim '+f._name,f._name)}])});
+ if(q.length>=2)ADM1.feats.forEach(f=>{if(res.length>400)return;const s=score(f._name);if(s>=0)res.push([s+.6,{ic:'🗾',label:f._name+' — '+f._cname,t:f._type.toUpperCase(),run:()=>map.fitBounds(f._b,{maxZoom:9,padding:[40,40]}),alt:()=>{const d=claimOne(f,'province',divFolderFor(f));if(d)select(d.id)}}])});
+ return res.sort((a,b)=>a[0]-b[0]).slice(0,14).map(r=>r[1])}
+function renderCmd(){const l=$('cmdList');l.innerHTML=cmdRes.map((c,i)=>`<div class="cmdi${i===cmdSel?' sel':''}" data-i="${i}"><span class="ci2">${c.ic}</span><span>${esc(c.label)}</span><span class="ct">${esc(c.t)}</span></div>`).join('')||'<div class="cmdi">No matches</div>';const s=l.querySelector('.sel');if(s)s.scrollIntoView({block:'nearest'})}
+function openCmd(){$('cmdk').style.display='flex';$('cmdIn').value='';cmdSel=0;cmdRes=cmdSearch('');renderCmd();setTimeout(()=>$('cmdIn').focus(),20)}
+function closeCmd(){$('cmdk').style.display='none'}
+function runCmd(alt){const c=cmdRes[cmdSel];if(!c)return;closeCmd();try{(alt&&c.alt?c.alt:c.run)()}catch(e){toast('Error: '+e.message)}}
+$('cmdIn').addEventListener('input',()=>{cmdSel=0;cmdRes=cmdSearch($('cmdIn').value);renderCmd()});
+$('cmdIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();cmdSel=Math.min(cmdRes.length-1,cmdSel+1);renderCmd()}else if(e.key==='ArrowUp'){e.preventDefault();cmdSel=Math.max(0,cmdSel-1);renderCmd()}else if(e.key==='Enter'){e.preventDefault();runCmd(e.shiftKey)}else if(e.key==='Escape'){closeCmd()}});
+$('cmdList').addEventListener('click',e=>{const r=e.target.closest('.cmdi');if(!r||r.dataset.i==null)return;cmdSel=+r.dataset.i;runCmd(false)});
+$('cmdk').addEventListener('mousedown',e=>{if(e.target===$('cmdk'))closeCmd()});
+{const b=document.createElement('button');b.id='cmdBtn';b.title='Command palette (Ctrl+K)';b.textContent='⌘';b.onclick=openCmd;$('mapbtns').appendChild(b)}
+
+/* ---------- restore saved region prefs ---------- */
+try{const pr=JSON.parse(localStorage.getItem('meridian_adm1'));if(pr){$('adm1Show').checked=!!pr.show;ADM1.show=!!pr.show;$('adm1Names').checked=pr.names!==false;$('adm1Tint').checked=!!pr.tint;if(pr.w)$('adm1W').value=pr.w;if(pr.c)$('adm1C').value=pr.c;$('snapA').checked=pr.snap!==false;
+ if(pr.src&&pr.src!=='off'){$('adm1Src').value=pr.src;setTimeout(()=>loadAdm1(pr.src),800)}}}catch(e){}
+setTimeout(()=>showTip('Tip: press Ctrl+K to search anything, G for states / provinces, right-click for menus.'),1500);
 
 /* ================= init ================= */
 try{const s=localStorage.getItem('meridian_autosave');if(s){const o=JSON.parse(s);if((o.i&&o.i.length)||(o.m&&o.m.length))restore(s,true)}}catch(e){}

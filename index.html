@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Meridian — Border Atelier v7</title>
+<html lang="en"><head><meta charset="utf-8"><title>Meridian — Border Atelier v9</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -177,13 +177,27 @@ button{box-shadow:0 1px 0 #0006}button:active{transform:translateY(1px)}
 .cmdhint{padding:7px 16px;font-size:10px;color:var(--mut);border-top:1px solid var(--line)}
 #rgList .item .a{font-size:10px;color:var(--mut)}
 kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;font-size:10px}
+#banDlg,#banNotice{position:fixed;inset:0;z-index:4500;background:#000b;display:none;align-items:center;justify-content:center}
+#banDlg .box,#banNotice .box{background:var(--panel);border:1px solid #c0392b;border-radius:12px;padding:18px 22px;width:400px;max-width:92vw;box-shadow:0 18px 60px #000c}
+#banDlg h3,#banNotice h3{margin:0 0 10px;color:#ff8a8a;letter-spacing:2px;font-size:13px}
+.banwho{display:flex;align-items:center;gap:8px;background:#0b1220;border:1px solid #24324b;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12px}
+.banrow{display:flex;gap:8px;align-items:flex-start;padding:7px;border:1px solid #24324b;border-radius:7px;margin-bottom:6px;background:#141e33}
+.banrow.exp{opacity:.55}.banrow .bi{flex:1;min-width:0}.banrow .bs{font-size:10px;color:var(--mut);line-height:1.45;word-break:break-word}
+.banrow button{padding:3px 7px;font-size:11px;flex:none}.banrow .ok{background:#1f4d36;border-color:#2f7a55}.banrow .ok:hover{background:#2b6a49}
+.banrow .bb{display:flex;flex-direction:column;gap:4px}
+.bchip{font-size:8px;border-radius:3px;padding:1px 5px;letter-spacing:1px;margin-left:4px}
+.bchip.perm{background:#6b2530;color:#ffd0d0}.bchip.temp{background:#7a5a1a;color:#ffe9b0}.bchip.old{background:#3b4558;color:#c9d2e3}.bchip.inh{background:#2b4a7a;color:#cfe2ff}
+#banSec summary{margin:8px 0 4px}
+.syncstat{font-size:11px;padding:5px 9px;border-radius:6px;margin:0 0 6px;border:1px solid #24324b;background:#0f1a2c}
+.syncstat.ok{color:#8fe3ad;border-color:#245c3d}.syncstat.busy{color:#f0c040;border-color:#6b5420}.syncstat.bad{color:#ff9a9a;border-color:#6b2530}
+#chatLog div.sys{color:var(--mut);font-size:11px;font-style:italic}
 </style></head><body>
 <div id="map"><div id="toast"></div><div id="coords"></div><div id="modebar">Mode: Select</div>
 <div id="mapbtns"><button id="sbToggle" title="Hide / show panel (H)">☰</button><button id="helpBtn" title="Shortcuts (?)">?</button></div>
 <input type="search" id="geo" placeholder="🔎 Go to place…"><div id="measOut"></div><div id="dock"></div><div id="tipBar"></div><div id="divTip"></div></div>
 
 <div id="side">
-<header><div style="font-size:26px">🧭</div><div><b>Meridian</b><small>BORDER ATELIER · WORLD · MULTIPLAYER · v7</small></div></header>
+<header><div style="font-size:26px">🧭</div><div><b>Meridian</b><small>BORDER ATELIER · WORLD · MULTIPLAYER · v9</small></div></header>
 <div id="tabs"><button data-tab="tools" class="on"><i>🛠</i>Tools</button><button data-tab="layers"><i>📚</i>Layers</button><button data-tab="regions"><i>🗾</i>Regions</button><button data-tab="presets"><i>✨</i>Presets</button><button data-tab="view"><i>🗺</i>View</button><button data-tab="party"><i>👥</i>Party<span id="chatBadge" style="display:none"></span></button></div>
 <div id="scroll">
 
@@ -271,7 +285,7 @@ kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;
 <div id="boolBox" style="display:none"><div class="lbl">Combine <span id="multiN"></span> (primary = last clicked)</div>
 <div class="mini"><button id="bUnion" title="Merge all into the primary">Merge</button><button id="bSub" title="Primary minus the others">Subtract</button><button id="bInt" title="Overlap only">Intersect</button><button id="bCarve" title="Cut primary out of the others">Carve</button></div></div>
 <label class="chk" style="margin-top:6px"><input type="checkbox" id="link" checked> Move shared border points together</label>
-<div style="font-size:10px;color:var(--mut);line-height:1.4">Drag a point • drag a small dot to add a point • right-click / Alt-click deletes a point • ▣ moves the shape • Shift disables snapping • Ctrl/Shift-click territories to multi-select</div></div>
+<div style="font-size:10px;color:var(--mut);line-height:1.4">Drag a point • drag a small dot to add a point • right-click or double-click deletes a point • ▣ moves the shape • Shift disables snapping • Ctrl/Shift-click territories to multi-select</div></div>
 </div>
 
 <!-- ============ LAYERS ============ -->
@@ -384,6 +398,8 @@ kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;
 <div id="pOn" style="display:none">
 <div class="codebox"><span id="pCodeShow">-----</span><button id="pCopy">Copy link</button></div>
 <div id="netInfo" class="netinfo"></div>
+<div id="syncStat" class="syncstat"></div>
+<div class="row"><button id="syncNow" title="Host: push your map to everyone. Guest: re-sync with the host. Nothing you made is deleted.">⟳ Sync now</button></div>
 <div id="users"></div>
 <div class="row" id="hostOpts" style="display:none;margin-top:6px"><span class="l80">New joiners</span><select id="defRole"><option value="edit">can edit</option><option value="view">view only</option></select></div>
 <div class="row" style="margin-top:6px"><button id="pLeave">Leave</button><button id="pEnd" class="danger" style="display:none">End for everyone</button></div></div>
@@ -393,6 +409,18 @@ kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;
 <div class="lbl">Extra STUN/TURN servers (JSON, optional)</div>
 <textarea id="iceCustom" rows="3" placeholder='[{"urls":"turn:example.com:3478","username":"user","credential":"pass"}]' style="width:100%;background:#18233a;color:var(--txt);border:1px solid #2c3d5f;border-radius:5px;padding:6px;font:11px Consolas,monospace"></textarea></details>
 <div style="font-size:11px;color:var(--mut);line-height:1.5;margin-top:8px">Everyone sees each other's pointers, selections and edits live. If the host leaves or drops, another member takes over automatically, so the party keeps going. Middle-click (or right-click → Ping) pings a spot for everyone. Hosts can set people to view-only or remove them.</div></div>
+<div class="sec" id="banSec"><h3>🚫 BAN LIST <span id="banCount">0</span></h3>
+<div class="netinfo" id="banNote">Stored on this device and applied to every party you host. People are recognised by a private ID, so a new name or reconnecting does not get them back in. Take someone off the list and they can join again immediately.</div>
+<input type="search" id="banSearch" placeholder="Search banned people…">
+<div id="banList" style="margin-top:6px"></div>
+<div class="row"><button id="banAdd">＋ Add by ID…</button><button id="banExport">⬇ Export</button><button id="banImport">⬆ Import</button></div>
+<div class="row"><button id="banClearExp">Clear expired</button><button id="banAll" class="danger">Unban everyone</button></div>
+<details><summary>👥 Recent visitors <span id="seenCount"></span></summary><input type="search" id="seenSearch" placeholder="Search visitors…" style="margin:6px 0"><div id="seenList"></div></details>
+<details><summary>⚙ Ban settings</summary>
+<label class="chk"><input type="checkbox" id="banShowReason"> Show the reason to the banned person</label>
+<label class="chk"><input type="checkbox" id="banReqId"> Refuse joiners that cannot present an ID (old versions)</label>
+<div style="font-size:10px;color:var(--mut);line-height:1.5;margin-top:4px">Bans follow the browser the person uses: if they clear their site data they get a new ID. Ticking “also block this network address” while banning adds a second check (it can also block others who share that internet connection).</div></details>
+<input type="file" id="banFile" accept=".json" hidden></div>
 </div>
 </div>
 
@@ -415,6 +443,14 @@ kbd{background:#223457;border:1px solid #3b5282;border-radius:4px;padding:0 5px;
 <input type="text" id="xTitle" placeholder="Title (optional)" style="margin:6px 0">
 <div id="xInfo"></div><div id="xProg"></div>
 <div class="row"><button id="xGo" class="on">⬇ Export PNG</button><button id="xSvg">SVG</button><button id="xCancel">Close</button></div></div></div>
+<div id="banDlg"><div class="box"><h3 id="banTitle">BAN FROM PARTY</h3>
+<div id="banWho" class="banwho"></div>
+<div id="banManual" style="display:none"><input type="text" id="banId" placeholder="Person's full ID (28 characters — use Copy ID)" maxlength="40" style="margin-bottom:6px"><input type="text" id="banNameIn" placeholder="Name (for your reference)" maxlength="30" style="margin-bottom:6px"></div>
+<div class="lbl">Reason (optional)</div><input type="text" id="banReason" maxlength="120" placeholder="e.g. griefing the map">
+<div class="row" style="margin-top:6px"><span class="l80">Duration</span><select id="banDur"><option value="0">Permanent</option><option value="3600000">1 hour</option><option value="86400000">24 hours</option><option value="604800000">7 days</option><option value="2592000000">30 days</option><option value="keep" id="banKeepOpt" hidden disabled>Keep current expiry</option></select></div>
+<label class="chk" id="banIpWrap" style="display:none"><input type="checkbox" id="banIp"> Also block this network address (stricter)</label>
+<div class="row" style="margin-top:8px"><button id="banOk" class="danger">🚫 Ban</button><button id="banCancel">Cancel</button></div></div></div>
+<div id="banNotice"><div class="box"><div style="font-size:42px;text-align:center">🚫</div><h3 id="bnTitle" style="text-align:center">You can't join this party</h3><div id="bnBody" style="text-align:center;line-height:1.6"></div><div class="row" style="margin-top:12px"><button id="bnOk" class="on">OK</button></div></div></div>
 <div id="cmdk"><div class="box"><input type="text" id="cmdIn" placeholder="Type a command, territory, country or state…" autocomplete="off"><div id="cmdList"></div><div class="cmdhint">↑↓ navigate · Enter run · Shift+Enter claim · Esc close</div></div></div>
 <div id="help"><div><h3 style="margin-top:0;color:var(--gold)">Keyboard shortcuts</h3><table>
 <tr><td><kbd>V</kbd> Select</td><td><kbd>D</kbd> Polygon</td></tr>
@@ -536,7 +572,7 @@ function render(d){
   if(oe.ctrlKey||oe.shiftKey||oe.metaKey)toggleMulti(d.id);else select(d.id);L.DomEvent.stopPropagation(e)});
  d.poly.on('dblclick',e=>{if(mode==='select'){select(d.id);if(!editing)toggleEdit();L.DomEvent.stopPropagation(e)}});
  d.poly.on('mouseover',e=>{if(mode==='select'){d.poly.setStyle({fillOpacity:Math.min(1,fa(d)+.2)});
-  d.poly.bindTooltip(`<b>${esc(d.name)}</b> <small>(${d.type})</small><br>${fmtA(areaOf(d.geo))}${d.note?'<br>'+esc(d.note):''}`,{sticky:true,className:'tip',direction:'top'}).openTooltip(e.latlng)}});
+  d.poly.bindTooltip(`<b>${esc(d.name)}</b> <small>(${d.type})</small><br>${fmtA(areaOf(d.geo))}${d.note?'<br>'+esc(d.note):''}${d.ed?'<br><small>last edit: '+esc(d.ed)+'</small>':''}`,{sticky:true,className:'tip',direction:'top'}).openTooltip(e.latlng)}});
  d.poly.on('mouseout',()=>{d.poly.setStyle({fillOpacity:fa(d)});d.poly.unbindTooltip()});
  const lp=d.lpos||labelPoint(d.geo);
  d.lab=L.marker(lp,{pane:'labels',interactive:false,icon:L.divIcon({className:'tlabel '+d.type,html:labelHtml(d),iconSize:[0,0]})});
@@ -656,9 +692,24 @@ function restore(s,silent){const o=JSON.parse(s);const keepSel=selId;
  marks=o.m||[];folders=o.f||[];if(selFolder&&!fget(selFolder))selFolder=null;renderMarks();multi=new Set();selId=null;stopEdit();
  if(keepSel&&get(keepSel))selId=keepSel;syncPanel();refreshList();
  if(party&&!silent){items.forEach(d=>{if(prev.get(d.id)!==JSON.stringify(pubItem(d)))pubUp(d)});prev.forEach((v,id)=>{if(!get(id))netDel(id)});if(prevMarks!==JSON.stringify(marks))pubMarks();pubFolders()}}
-function snapshot(label){if(readOnly){toast('View-only: ask the host for edit rights');throw new Error('view-only')}undoS.push({s:ser(),label:label||'Edit'});if(undoS.length>150)undoS.shift();redoS=[];$('undo').disabled=false;$('redo').disabled=true}
-function undo(){if(readOnly)return toast('View-only');if(!undoS.length)return toast('Nothing to undo');const e=undoS.pop();redoS.push({s:ser(),label:e.label});restore(e.s);toast('↶ Undid: '+e.label,1400)}
-function redo(){if(readOnly)return toast('View-only');if(!redoS.length)return toast('Nothing to redo');const e=redoS.pop();undoS.push({s:ser(),label:e.label});restore(e.s);toast('↷ Redid: '+e.label,1400)}
+function snapshot(label){if(readOnly){toast('View-only: ask the host for edit rights');throw new Error('view-only')}undoS.push({s:ser(),label:label||'Edit',touched:new Set(),mt:false,ft:false});if(undoS.length>150)undoS.shift();redoS=[];$('undo').disabled=false;$('redo').disabled=true}
+function touch(id){if(inUndo)return;const a=undoS[undoS.length-1];if(a&&a.touched)a.touched.add(id)}
+function patchFrom(e){const old=JSON.parse(e.s),m=new Map(old.i.map(i=>[i.id,i]));const p={items:{}};e.touched.forEach(id=>{p.items[id]=m.get(id)||null});if(e.mt)p.marks=old.m||[];if(e.ft)p.folders=old.f||[];return p}
+function applyPatch(p,label){inUndo=true;const inv={items:{}};
+ try{Object.keys(p.items).forEach(id=>{const cur=get(id);inv.items[id]=cur?JSON.parse(JSON.stringify(pubItem(cur))):null;const t=p.items[id];
+   if(t===null){if(cur){removeLocal(id);netDel(id)}}
+   else{const copy=JSON.parse(JSON.stringify(t));copy.v=++clock;copy.by=myId||'local';applyUpsert(copy,false);const d=get(id);if(d)pubUp(d)}});
+  if(p.marks){inv.marks=JSON.parse(JSON.stringify(marks));marks=JSON.parse(JSON.stringify(p.marks));renderMarks();netMarks()}
+  if(p.folders){inv.folders=JSON.parse(JSON.stringify(folders));folders=JSON.parse(JSON.stringify(p.folders));netFolders()}}
+ finally{inUndo=false}
+ syncPanel();refreshList();return {p:inv,label}}
+function undo(){if(readOnly)return toast('View-only');if(!undoS.length)return toast('Nothing to undo');const e=undoS.pop();
+ if(e.p||(party&&e.touched)){const p=e.p||patchFrom(e);if(!Object.keys(p.items).length&&!p.marks&&!p.folders){toast('Nothing to undo for that step');refreshList();return}redoS.push(applyPatch(p,e.label))}
+ else{redoS.push({s:ser(),label:e.label,touched:e.touched||new Set(),mt:e.mt,ft:e.ft});restore(e.s)}
+ toast('↶ Undid: '+e.label,1400)}
+function redo(){if(readOnly)return toast('View-only');if(!redoS.length)return toast('Nothing to redo');const e=redoS.pop();
+ if(e.p)undoS.push(applyPatch(e.p,e.label));else{undoS.push({s:ser(),label:e.label,touched:e.touched||new Set(),mt:e.mt,ft:e.ft});restore(e.s)}
+ toast('↷ Redid: '+e.label,1400)}
 $('undo').onclick=undo;$('redo').onclick=redo;
 function renderHistory(){const h=$('hist');if(!h)return;h.innerHTML='';
  redoS.slice(-15).reverse().forEach((e,i)=>{const r=document.createElement('div');r.className='redo';r.innerHTML=`<span>↷ ${esc(e.label)}</span>`;r.onclick=()=>{for(let k=0;k<=i;k++)redo()};h.appendChild(r)});
@@ -674,7 +725,7 @@ function setMode(m){if(readOnly&&!['select','measure'].includes(m)){toast('View-
  if(m==='claim'&&!countries.length)toast('Country data still loading…');
  sendCurNow()}
 function updateModebar(){const names={select:'Select',draw:'Polygon',free:'Freehand',rect:'Rectangle',circle:'Circle',claim:'Claim',island:'Island',detach:'Detach',region:'Regions',pin:'Landmark',measure:'Measure'};
- $('modebar').textContent='Tool: '+names[mode]+(readOnly?'  ·  👁 View-only':'')+(party?`  ·  Party ${partyCode} (${Object.keys(users).length})`:'')}
+ $('modebar').textContent='Tool: '+names[mode]+(readOnly?'  ·  👁 View-only':'')+(party?`  ·  Party ${partyCode} (${Object.keys(users).length})`+(outbox.size?`  ·  ⟳ ${outbox.size} syncing`:'  ·  ✔ synced'):'')}
 Object.keys(TOOLS).forEach(k=>$(TOOLS[k]).onclick=()=>setMode(k));
 $('fit').onclick=()=>map.fitBounds([[-60,-170],[78,170]]);
 $('rand').onclick=()=>setC('color',randColor());
@@ -788,7 +839,8 @@ function buildVerts(d){vtxLayer.clearLayers();vm=[];mm=[];moveHandle=null;if(!d|
   for(let i=0;i<n;i++){const arr=ring[i];const m=mkHandle([arr[1],arr[0]],'');vm.push({ring,arr,m});
    const el=m.getElement();
    el.addEventListener('contextmenu',ev=>{ev.preventDefault();delVertex(d,ring,arr)});
-   el.addEventListener('pointerdown',ev=>{if(ev.altKey){ev.preventDefault();ev.stopPropagation();delVertex(d,ring,arr);return}
+   el.addEventListener('dblclick',ev=>{ev.preventDefault();ev.stopPropagation();delVertex(d,ring,arr)});
+   el.addEventListener('pointerdown',ev=>{
     let mover;drag(ev,{start:()=>{snapshot('Move point');mover=beginVertexMove(d,ring,arr)},move:(ll,e2)=>mover.move(ll,e2),end:()=>mover.end()})})}
   for(let i=0;i<n;i++){const a=ring[i],b=ring[i+1];const m=mkHandle([(a[1]+b[1])/2,(a[0]+b[0])/2],'mid');const e={ring,i,m};mm.push(e);
    m.getElement().addEventListener('pointerdown',ev=>{let mover;
@@ -882,7 +934,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Shift')shiftDown=true;
  else if(ctrl&&k==='k'){e.preventDefault();openCmd()}
  else if(ctrl)return;
  else if(k==='enter'&&mode==='draw')finishDraw();
- else if(k==='escape'){$('help').style.display='none';$('expDlg').style.display='none';$('cmdk').style.display='none';cancelDraw();clearMeasure();clearCombo();stopEdit();if(mode!=='select')setMode('select');else select(null)}
+ else if(k==='escape'){$('help').style.display='none';$('expDlg').style.display='none';$('cmdk').style.display='none';$('banDlg').style.display='none';cancelDraw();clearMeasure();clearCombo();stopEdit();if(mode!=='select')setMode('select');else select(null)}
  else if(k==='backspace'&&mode==='draw'){pts.pop();redrawDraft()}
  else if(k==='backspace'&&mode==='measure'){measPts.pop();drawMeasure()}
  else if(k==='delete'&&(selId||multi.size))deleteSel();
@@ -936,6 +988,7 @@ let party=false,role=null,peer=null,hostConn=null,conns=[],users={},myId=null,pa
 let clock=0,tomb={},marksVer={v:0,by:''},foldersVer={v:0,by:''},readOnly=false,joinSeq=0,leaving=false,connState='off',lastPong=0,rttS=null,myPath='';
 let hbTimer=0,statTimer=0,syncTimer=0,recovering=false,rejoining=false,clockAtDisc=0,chat=[],unread=0,msgIn=0,msgOut=0,lastIn=0,lastOut=0,rateIn=0,rateOut=0,usersDirty=false,defRole='edit',followId=null,pendingJoin=null,lastResync=0,statN=0;
 const lastSeen={};
+const outbox=new Map();let opSeq=0,inUndo=false,lastResend=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cmpV=(a,b)=>((a.v||0)-(b.v||0))||String(a.by||'').localeCompare(String(b.by||''));
 const ICE_STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}];
@@ -963,10 +1016,11 @@ $('uName').onchange=profChanged;$('uColor').onchange=profChanged;
 function sendTo(c,m){try{if(c&&c.open){if((m.t==='cur'||m.live)&&c.dataChannel&&c.dataChannel.bufferedAmount>256e3)return;c.send(m);msgOut++}}catch(e){}}
 function send(m){if(role==='host')conns.forEach(c=>sendTo(c,m));else if(role==='guest')sendTo(hostConn,m)}
 function relay(m,from){conns.forEach(c=>{if(c!==from)sendTo(c,m)})}
-function pubUp(d,live){if(!live){d.v=++clock;d.by=myId||'local'}if(party)send({t:'upsert',item:pubItem(d),live:!!live})}
-function netDel(id){const v=++clock;tomb[id]={v,by:myId||'local'};if(party)send({t:'del',id,v,by:myId||'local'})}
-function netMarks(){marksVer={v:++clock,by:myId||'local'};if(party)send({t:'marks',list:marks,v:marksVer.v,by:marksVer.by})}
-function netFolders(){foldersVer={v:++clock,by:myId||'local'};if(party)send({t:'folders',list:folders,v:foldersVer.v,by:foldersVer.by})}
+function sendOp(key,msg){if(!party)return;if(role==='guest'){const op=(myId||'g')+':'+(++opSeq);msg.op=op;outbox.set(key,{msg,op,t:Date.now()});updateSyncUI();sendTo(hostConn,msg)}else send(msg)}
+function pubUp(d,live){if(!live){d.v=++clock;d.by=myId||'local';d.ed=myProf().name;touch(d.id)}if(!party)return;if(live)send({t:'upsert',item:pubItem(d),live:true});else sendOp('u:'+d.id,{t:'upsert',item:pubItem(d),live:false})}
+function netDel(id){const v=++clock;tomb[id]={v,by:myId||'local'};touch(id);if(party)sendOp('u:'+id,{t:'del',id,v,by:myId||'local'})}
+function netMarks(){marksVer={v:++clock,by:myId||'local'};{const a=undoS[undoS.length-1];if(a&&!inUndo)a.mt=true}if(party)sendOp('marks',{t:'marks',list:marks,v:marksVer.v,by:marksVer.by})}
+function netFolders(){foldersVer={v:++clock,by:myId||'local'};{const a=undoS[undoS.length-1];if(a&&!inUndo)a.ft=true}if(party)sendOp('folders',{t:'folders',list:folders,v:foldersVer.v,by:foldersVer.by})}
 function broadcastUsers(){send({t:'users',users});renderUsers()}
 const selIds=()=>(multi.size?[...multi]:selId?[selId]:[]).slice(0,8);
 const actStr=()=>busy||(mode==='draw'?'drawing':mode==='claim'?'claiming':mode==='measure'?'measuring':editing?'editing points':'');
@@ -1025,14 +1079,14 @@ $('chatSend').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter')send
 function applyUpsert(it,live){clock=Math.max(clock,it.v||0);const tb=tomb[it.id];
  if(!live&&tb){if(cmpV(it,tb)<=0)return;delete tomb[it.id]}
  let d=get(it.id);if(d&&!live&&cmpV(it,d)<0)return;
- if(!d){d={id:it.id,hidden:false};items.push(d)}
+ let isNew=false;if(!d){isNew=true;d={id:it.id,hidden:false};items.push(d)}
  d.name=it.name;d.color=it.color;d.type=it.type;d.geo=it.geo;d.stroke=it.stroke||null;d.alpha=it.alpha==null?null:it.alpha;d.lcolor=it.lcolor||null;d.pattern=it.pattern||'solid';d.note=it.note||'';d.lpos=it.lpos||null;copyExtra(d,it);
  if(!live){d.v=it.v||0;d.by=it.by||''}
  if(live&&d.poly){d.poly.setLatLngs(toLatLngs(d.geo));return}
  render(d);if(editing&&selId===d.id)buildVerts(d);
  if(selId===d.id&&document.activeElement!==$('sName'))syncPanel();
- refreshList();redrawPresence()}
-function applyDel(m){clock=Math.max(clock,m.v||0);const d=get(m.id);if(d&&cmpV(m,d)>=0)removeLocal(m.id);tomb[m.id]={v:m.v||0,by:m.by||''};redrawPresence()}
+ refreshList();redrawPresence();if(isNew&&party&&!live&&!inUndo)logAct((it.ed||'Someone')+' added “'+it.name+'”')}
+function applyDel(m){clock=Math.max(clock,m.v||0);const d=get(m.id);if(d&&cmpV(m,d)>=0){const nm=d.name;removeLocal(m.id);if(party&&!inUndo)logAct((users[m.by]?users[m.by].name:'Someone')+' removed “'+nm+'”')}tomb[m.id]={v:m.v||0,by:m.by||''};redrawPresence()}
 function applyMsg(m){switch(m.t){
  case 'cur':{if(!users[m.id]||m.id===myId)break;const r=ensureRemote(m.id);r.tgt=m.ll;const k=(m.act||'')+'|'+(m.sel||[]).join(',');
   if(r.k!==k||!r.el.innerHTML){const selChanged=(r.sel||[]).join(',')!==(m.sel||[]).join(',');r.k=k;r.act=m.act||'';r.sel=m.sel||[];styleRemote(m.id);if(selChanged)redrawPresence()}break}
@@ -1053,12 +1107,13 @@ function renderUsers(){const ids=Object.keys(users).sort((a,b)=>(users[a].j||0)-
  $('users').innerHTML=ids.map(id=>{const u=users[id];const me=id===myId;
   const rtt=me?(role==='guest'&&rttS!=null?Math.round(rttS):''):u.rtt;const path=me?(role==='guest'?myPath:''):u.path;
   const info=(rtt!==''&&rtt!=null?rtt+' ms':'')+(path?(rtt!==''&&rtt!=null?' · ':'')+(path==='relay'?'relayed':'direct'):'');
-  const ctl=(role==='host'&&!me)?`<button class="mini2" data-a="role" title="Toggle edit / view-only">${u.role==='view'?'👁':'✎'}</button><button class="mini2" data-a="kick" title="Remove">✖</button>`:'';
+  const ctl=(role==='host'&&!me)?`<button class="mini2" data-a="role" title="Toggle edit / view-only">${u.role==='view'?'👁':'✎'}</button><button class="mini2" data-a="kick" title="Remove (they can rejoin)">✖</button><button class="mini2" data-a="ban" title="Ban from this and future parties">🚫</button>`:'';
   return `<div class="user${me?' me':''}" data-id="${esc(id)}"><span class="q" style="background:${u.role==='host'?'#c9a24a':qDot(u)}"></span><span class="dot" style="background:${esc(u.color)}"></span><span class="nm">${esc(u.name)}${me?' <small>(you)</small>':''}<small> ${esc(info)}</small></span>${u.role==='host'?'<span class="badge">HOST</span>':u.role==='view'?'<span class="badge" style="background:#7d8aa3">VIEW</span>':''}${me?'':`<button class="mini2" data-a="follow" title="Follow their view">${followId===id?'🎥✔':'🎥'}</button>`}${ctl}</div>`}).join('');
  updateRole();updateNetInfo()}
 $('users').addEventListener('click',e=>{const row=e.target.closest('.user');if(!row)return;const id=row.dataset.id,a=e.target.closest('button')&&e.target.closest('button').dataset.a;
  if(a==='follow'){followId=followId===id?null:id;renderUsers();return}
  if(a==='role'&&role==='host'&&users[id]){users[id].role=users[id].role==='view'?'edit':'view';broadcastUsers();return}
+ if(a==='ban'&&role==='host'){openBanDlg({pid:id});return}
  if(a==='kick'&&role==='host'){const c=conns.find(x=>x.peer===id);if(c){sendTo(c,{t:'kick'});setTimeout(()=>{try{c.close()}catch(er){}dropConn(c)},300)}return}
  const r=remote[id];if(r&&r.tgt)map.panTo(r.tgt)});
 $('defRole').onchange=()=>{defRole=$('defRole').value};
@@ -1073,7 +1128,7 @@ function updateNetInfo(){const el=$('netInfo');if(!el)return;if(!party){el.textC
  el.textContent=(role==='host'?'Hosting':'Connected')+' · '+n+' online'+(role==='guest'&&rttS!=null?' · '+Math.round(rttS)+' ms':'')+(role==='guest'&&myPath?' · '+(myPath==='relay'?'relayed (TURN)':'direct (P2P)'):'')+' · ↓'+rateIn+'/s ↑'+rateOut+'/s'+(readOnly?' · view-only':'')}
 function setConn(st){connState=st;const el=$('pStat');el.textContent={off:'● Offline',connecting:'● Connecting…',live:'● Live',reconnecting:'● Reconnecting…'}[st]||st;el.className=st==='live'?'live':st==='off'?'':'warn'}
 function setPartyUI(on){party=on;$('pOff').style.display=on?'none':'';$('pOn').style.display=on?'':'none';$('chatBox').style.display=on?'block':'none';
- $('hostOpts').style.display=on&&role==='host'?'flex':'none';$('pEnd').style.display=on&&role==='host'?'':'none';
+ $('hostOpts').style.display=on&&role==='host'?'flex':'none';$('banSec').style.display=(on&&role!=='host')?'none':'';$('pEnd').style.display=on&&role==='host'?'':'none';
  if(on)setConn('live');else setConn('off');$('pCodeShow').textContent=partyCode||'-----';updateModebar();updateNetInfo()}
 
 /* ---------- heartbeat / statistics ---------- */
@@ -1081,7 +1136,7 @@ function stopTimers(){clearInterval(hbTimer);clearInterval(statTimer);clearInter
 function startTimers(){stopTimers();lastPong=Date.now();let lastBeat=Date.now();
  hbTimer=setInterval(()=>{if(!party)return;const now=Date.now();const throttled=now-lastBeat>7000;lastBeat=now;
   if(role==='guest'){if(throttled)lastPong=now;if(now-lastPong>14000){handleHostGone('timeout');return}
-   sendTo(hostConn,{t:'ping',ts:performance.now(),rtt:rttS==null?null:Math.round(rttS),path:myPath})}
+   sendTo(hostConn,{t:'ping',ts:performance.now(),rtt:rttS==null?null:Math.round(rttS),path:myPath});if(outbox.size&&now-lastResend>7000){lastResend=now;resendOutbox()}}
   else if(role==='host'){conns.slice().forEach(c=>{if(!throttled&&now-(lastSeen[c.peer]||now)>17000)dropConn(c)});if(usersDirty){usersDirty=false;broadcastUsers()}}},3000);
  statTimer=setInterval(async()=>{rateIn=Math.round((msgIn-lastIn)/2);rateOut=Math.round((msgOut-lastOut)/2);lastIn=msgIn;lastOut=msgOut;statN++;
   if(statN%3===0){if(role==='guest'&&hostConn)myPath=await connPath(hostConn);else if(role==='host')for(const c of conns){const u=users[c.peer];if(u){const p=await connPath(c);if(p&&p!==u.path){u.path=p;usersDirty=true}}}}
@@ -1089,49 +1144,52 @@ function startTimers(){stopTimers();lastPong=Date.now();let lastBeat=Date.now();
  if(role==='host')syncTimer=setInterval(()=>send({t:'sync',h:stateHash(),n:items.length}),15000)}
 
 /* ---------- host side ---------- */
-function onIncoming(c){conns.filter(x=>x.peer===c.peer&&x!==c).forEach(x=>{try{x.close()}catch(e){}});conns=conns.filter(x=>x.peer!==c.peer);conns.push(c);lastSeen[c.peer]=Date.now();
+function onIncoming(c){conns.filter(x=>x.peer===c.peer&&x!==c).forEach(x=>{try{x.close()}catch(e){}});conns=conns.filter(x=>x.peer!==c.peer);conns.push(c);lastSeen[c.peer]=Date.now();setTimeout(()=>{if(conns.includes(c)&&!users[c.peer]){conns=conns.filter(x=>x!==c);try{c.close()}catch(e){}}},15000);
  c.on('data',m=>{lastSeen[c.peer]=Date.now();onData(m,c)});c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c));c.on('iceStateChanged',s=>{if(s==='failed')dropConn(c)})}
 function dropConn(c){if(!conns.includes(c))return;conns=conns.filter(x=>x!==c);const u=users[c.peer];
  if(u&&!conns.some(x=>x.peer===c.peer)){toast(u.name+' left');delete users[c.peer];setRemoteDraft(c.peer,null);broadcastUsers();redrawPresence()}}
 async function hostData(m,from){const pid=from.peer,u=users[pid];
  switch(m.t){
-  case 'hello':{const old=users[pid];users[pid]={name:cleanName(m.name),color:m.color||'#fff',role:old?old.role:defRole,j:old?old.j:++joinSeq,rtt:null,path:''};
-   const p=await packState();sendTo(from,{t:'welcome',id:pid,state:p,users,clock,mv:marksVer,fv:foldersVer,rejoin:!!m.rejoin});broadcastUsers();if(!old)toast(users[pid].name+' joined the party');return}
+  case 'hello':{const old=users[pid];const gate=await joinGate(from,m);if(!gate.ok)return;idOf[pid]=gate;users[pid]={name:cleanName(m.name),color:m.color||'#fff',role:old?old.role:defRole,j:old?old.j:++joinSeq,rtt:null,path:''};
+   const p=await packState();sendTo(from,{t:'welcome',id:pid,state:p,users,clock,mv:marksVer,fv:foldersVer,rejoin:!!m.rejoin,bans:activeHashes()});broadcastUsers();noteVisitor(gate.h,users[pid]);if(!old)toast(users[pid].name+' joined the party');return}
   case 'user':if(u){u.name=cleanName(m.name);u.color=m.color||u.color;broadcastUsers()}return;
   case 'ping':if(u){if(m.rtt!=null&&m.rtt!==u.rtt){u.rtt=m.rtt;usersDirty=true}if(m.path&&m.path!==u.path){u.path=m.path;usersDirty=true}}sendTo(from,{t:'pong',ts:m.ts});return;
   case 'resync':{const p=await packState();sendTo(from,{t:'full',state:p,clock,mv:marksVer,fv:foldersVer,users});return}}
  if(!u)return;
+ if(!['upsert','del','marks','folders','cur','draft','chat','mping'].includes(m.t))return;
  if(['upsert','del','marks','folders'].includes(m.t)&&u.role==='view'){sendTo(from,{t:'denied'});return}
  if(['cur','draft','chat','mping'].includes(m.t)){m.id=pid;if(m.t==='chat'){m.name=u.name;m.color=u.color}}
- relay(m,from);applyMsg(m)}
+ const op=m.op;delete m.op;relay(m,from);applyMsg(m);if(op)sendTo(from,{t:'ack',op})}
 
 /* ---------- guest side ---------- */
-function mergeState(o,m){const inc=new Map(o.i.map(i=>[i.id,i]));
- o.i.forEach(i=>{const d=get(i.id);if(!d||cmpV(i,d)>0)applyUpsert(i,false)});
- items.slice().forEach(d=>{const i=inc.get(d.id);
-  if(!i){if((d.v||0)>clockAtDisc)pubUp(d,false);else removeLocal(d.id)}
-  else if(cmpV(d,i)>0)send({t:'upsert',item:pubItem(d),live:false})});
+function mergeState(o,m){const inc=new Map(o.i.map(i=>[i.id,i]));let lost=0;
+ o.i.forEach(i=>{const pend=outbox.get('u:'+i.id);if(pend&&pend.msg.t==='del')return;const d=get(i.id);
+  if(d&&pend&&cmpV(i,d)>0){lost++;outbox.delete('u:'+i.id)}applyUpsert(i,false)});
+ items.slice().forEach(d=>{if(!inc.has(d.id)){const pend=outbox.get('u:'+d.id);if(!(pend&&pend.msg.t==='upsert'))removeLocal(d.id)}});
  const mv=m.mv||{v:0,by:''},fv=m.fv||{v:0,by:''};
- if(cmpV(mv,marksVer)>0){marks=o.m||[];marksVer=mv;renderMarks()}else if(cmpV(marksVer,mv)>0)send({t:'marks',list:marks,v:marksVer.v,by:marksVer.by});
- if(cmpV(fv,foldersVer)>0){folders=o.f||[];foldersVer=fv}else if(cmpV(foldersVer,fv)>0)send({t:'folders',list:folders,v:foldersVer.v,by:foldersVer.by});
- refreshList()}
+ if(cmpV(mv,marksVer)>0){if(outbox.has('marks'))lost++;outbox.delete('marks');marks=o.m||[];marksVer=mv;renderMarks()}
+ if(cmpV(fv,foldersVer)>0){if(outbox.has('folders'))lost++;outbox.delete('folders');folders=o.f||[];foldersVer=fv}
+ resendOutbox();updateSyncUI();if(lost)toast(lost+' of your edits were replaced by newer changes from others',4000);refreshList()}
 async function onWelcome(m){myId=m.id;users=m.users;clock=Math.max(clock,m.clock||0);const str=await unpackState(m.state);
  if(m.rejoin&&items.length){mergeState(JSON.parse(str),m)}
- else{tomb={};restore(str,true);undoS=[];redoS=[];marksVer=m.mv||marksVer;foldersVer=m.fv||foldersVer}
- role='guest';rejoining=false;clockAtDisc=0;recovering=false;setPartyUI(true);renderUsers();startTimers();redrawPresence();
+ else{tomb={};outbox.clear();restore(str,true);undoS=[];redoS=[];marksVer=m.mv||marksVer;foldersVer=m.fv||foldersVer}
+ inheritedBans=new Set(m.bans||[]);role='guest';rejoining=false;clockAtDisc=0;recovering=false;setPartyUI(true);renderUsers();startTimers();redrawPresence();
  try{localStorage.setItem('meridian_lastparty',JSON.stringify({code:partyCode,t:Date.now()}))}catch(e){}
- if(pendingJoin)pendingJoin('ok');toast((m.rejoin?'Reconnected to party ':'Joined party ')+partyCode)}
+ updateSyncUI();if(pendingJoin)pendingJoin('ok');toast((m.rejoin?'Reconnected to party ':'Joined party ')+partyCode)}
 async function onFull(m){const str=await unpackState(m.state);clockAtDisc=Infinity;users=m.users||users;mergeState(JSON.parse(str),m);clockAtDisc=0;renderUsers();toast('Map resynced')}
 async function guestData(m){switch(m.t){
  case 'welcome':return onWelcome(m);
  case 'full':return onFull(m);
  case 'users':users=m.users;renderUsers();return;
  case 'pong':{lastPong=Date.now();const r=performance.now()-m.ts;if(r>=0&&r<20000){rttS=rttS==null?r:rttS*.7+r*.3;updateNetInfo()}return}
- case 'sync':if((m.h!==stateHash()||m.n!==items.length)&&Date.now()-lastResync>20000){lastResync=Date.now();sendTo(hostConn,{t:'resync'});toast('Out of sync — resyncing…')}return;
- case 'denied':toast('The host has set you to view-only');return;
+ case 'sync':if(!outbox.size&&(m.h!==stateHash()||m.n!==items.length)&&Date.now()-lastResync>20000){lastResync=Date.now();sendTo(hostConn,{t:'resync'});toast('Out of sync — resyncing…')}return;
+ case 'denied':toast('The host has set you to view-only — your last change was not accepted');outbox.clear();updateSyncUI();sendTo(hostConn,{t:'resync'});return;
  case 'kick':toast('You were removed from the party by the host',5000);leaveParty(true);return;
  case 'end':toast('The host ended the party',5000);leaveParty(true);return;
  case 'bye':handleHostGone('host left');return;
+ case 'ack':ackOp(m.op);return;
+ case 'bans':inheritedBans=new Set(m.list||[]);return;
+ case 'banned':onBannedMsg(m);return;
  default:applyMsg(m)}}
 function onData(m,from){msgIn++;if(role==='host')hostData(m,from);else guestData(m)}
 
@@ -1151,7 +1209,7 @@ function tryConnect(code,timeout,relay){return new Promise(async res=>{let done=
  if(done)return;
  errH=e=>{if(e&&e.type==='peer-unavailable')fin('unavailable')};peer.on('error',errH);pendingJoin=fin;
  c=peer.connect('meridian-'+code,{reliable:true,serialization:'json'});
- c.on('open',()=>{hostConn=c;role='guest';sendTo(c,{t:'hello',name:myProf().name,color:myProf().color,rejoin:rejoining})});
+ c.on('open',()=>{hostConn=c;role='guest';sendTo(c,{t:'hello',name:myProf().name,color:myProf().color,rejoin:rejoining,mid:myMid()})});
  c.on('data',m=>{lastPong=Date.now();onData(m,c)});
  c.on('close',()=>{if(hostConn===c){hostConn=null;if(party)handleHostGone('closed');else fin('closed')}});
  c.on('error',()=>{if(!party)fin('fail')});
@@ -1160,7 +1218,7 @@ async function tryHost(code){try{if(peer&&!peer.destroyed)peer.destroy();peer=aw
  const old=myId;myId=peer.id;role='host';if(old&&old!==myId)delete users[old];
  joinSeq=Math.max(0,...Object.values(users).map(u=>u.j||0));users[myId]=Object.assign(myProf(),{role:'host',j:0,rtt:null,path:''});
  Object.keys(users).forEach(id=>{if(id!==myId)users[id].stale=true});
- hostAttach(peer);recovering=false;rejoining=false;clockAtDisc=0;hostConn=null;setPartyUI(true);startTimers();renderUsers();toast('You are now the party host',4000);
+ sessionBans=new Map([...inheritedBans].filter(h=>!bans.some(b=>b.h===h&&isActive(b))).map(h=>[h,{h,name:'(carried over from the previous host)',reason:'',until:0,inherited:true}]));outbox.clear();hostAttach(peer);recovering=false;rejoining=false;clockAtDisc=0;hostConn=null;setPartyUI(true);startTimers();renderUsers();toast('You are now the party host',4000);
  setTimeout(()=>{let ch=false;Object.keys(users).forEach(id=>{if(id!==myId&&!conns.some(c=>c.peer===id)){delete users[id];ch=true}});if(ch)broadcastUsers()},45000);return 'ok'}
 function candidateRank(oldHost){const list=Object.keys(users).filter(id=>id!==oldHost).sort((a,b)=>(users[a].j||0)-(users[b].j||0));const i=list.indexOf(myId);return i<0?list.length:i}
 function handleHostGone(reason){if(leaving||recovering||role!=='guest'||!party)return;recovering=true;rejoining=true;clockAtDisc=clock;stopTimers();
@@ -1168,7 +1226,7 @@ function handleHostGone(reason){if(leaving||recovering||role!=='guest'||!party)r
  Object.keys(users).forEach(id=>{if(users[id].role==='host')delete users[id]});renderUsers();setConn('reconnecting');toast('Lost the host ('+reason+') — recovering the party…',4500);recoverLoop(oldHost)}
 async function recoverLoop(oldHost){const t0=Date.now();await sleep(1200+candidateRank(oldHost)*5000);let relay=false,tries=0;
  while(!leaving&&party&&Date.now()-t0<95000){tries++;
-  const r=await tryConnect(partyCode,8000,relay);if(r==='ok')return;
+  const r=await tryConnect(partyCode,8000,relay);if(r==='ok')return;if(r==='banned'){showBanNotice(lastBan||{});leaveParty(true);return}
   if(r==='unavailable'){const h=await tryHost(partyCode);if(h==='ok')return}
   if(tries===3)relay=true;await sleep(1500+Math.random()*1500)}
  if(!leaving&&party){toast('Could not reconnect — you keep a local copy of the map',6000);leaveParty(true,true)}}
@@ -1188,13 +1246,15 @@ async function joinParty(code,skipConfirm){if(typeof Peer==='undefined')return t
  try{localStorage.setItem('meridian_backup',ser())}catch(e){}
  leaveParty(true);partyCode=code;rejoining=false;setConn('connecting');
  let r=await tryConnect(code,12000,false);
+ if(r==='banned'){showBanNotice(lastBan||{});leaveParty(true);return}
  if(r!=='ok'&&r!=='unavailable'){toast('Direct connection failed — retrying through a relay…',4000);try{peer&&peer.destroy()}catch(e){}peer=null;r=await tryConnect(code,16000,true)}
+ if(r==='banned'){showBanNotice(lastBan||{});leaveParty(true);return}
  if(r!=='ok'){const msg={unavailable:'No party found with code '+code,network:'Cannot reach the signaling server — check your connection',timeout:'The host did not respond — are they online?'}[r]||'Could not connect ('+r+')';
   toast(msg,5000);leaveParty(true)}}
 function leaveParty(quiet,keep){leaving=true;stopTimers();
  try{if(role==='host'&&!quiet&&conns.length)send({t:'bye'})}catch(e){}
  try{conns.forEach(c=>c.close());hostConn&&hostConn.close();peer&&peer.destroy()}catch(e){}
- peer=null;hostConn=null;conns=[];users={};role=null;myId=null;recovering=false;rejoining=false;pendingJoin=null;followId=null;readOnly=false;document.body.classList.remove('ro');
+ peer=null;hostConn=null;conns=[];users={};role=null;myId=null;sessionBans=new Map();inheritedBans=new Set();idOf={};outbox.clear();recovering=false;rejoining=false;pendingJoin=null;followId=null;readOnly=false;document.body.classList.remove('ro');
  for(const id in remote){remote[id].el.remove();delete remote[id]}for(const id in remoteDrafts)setRemoteDraft(id,null);presLayer.clearLayers();
  const code=partyCode;partyCode='';setPartyUI(false);leaving=false;if(!quiet)toast('Left the party');showRejoin();return code}
 function showRejoin(){let lp=null;try{lp=JSON.parse(localStorage.getItem('meridian_lastparty'))}catch(e){}
@@ -1207,7 +1267,7 @@ $('pEnd').onclick=()=>{if(role==='host'&&confirm('End the party for everyone?'))
 $('pCopy').onclick=()=>{const link=location.protocol.startsWith('http')?location.origin+location.pathname+'?party='+partyCode:partyCode;
  (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast('Copied: '+link),()=>prompt('Copy this:',link))};
 const byeNow=()=>{try{if(role==='host')send({t:'bye'});if(peer)peer.destroy()}catch(e){}};
-window.addEventListener('beforeunload',byeNow);window.addEventListener('pagehide',byeNow);
+window.addEventListener('beforeunload',byeNow);window.addEventListener('pagehide',e=>{if(!e.persisted)byeNow()});
 window.addEventListener('online',()=>{if(party&&role==='guest'&&!hostConn)handleHostGone('network back')});
 showRejoin();
 
@@ -1369,7 +1429,7 @@ $('xGo').onclick=async()=>{const g=expGeom();if(g.W*g.H>150e6)return;window._exp
 /* ===================================================================== */
 /* ======================== v6: folders, fonts, presets ================= */
 /* ===================================================================== */
-const EXTRA=['folder','lfont','lsize','lweight','lital','lspace','lcase','lrot','lbend','lhalo','lhaloW','lhide','bwi','dash'];
+const EXTRA=['ed','folder','lfont','lsize','lweight','lital','lspace','lcase','lrot','lbend','lhalo','lhaloW','lhide','bwi','dash'];
 function copyExtra(d,o){EXTRA.forEach(k=>d[k]=o[k]===undefined?null:o[k])}
 let folders=[],selFolder=null,dragIds=[],bulkMode=false;
 const fget=id=>folders.find(f=>f.id===id);
@@ -2023,7 +2083,7 @@ function staticCmds(){const c=[];const T=(k,n,ic)=>c.push({ic,label:'Tool: '+n,t
   {ic:'🌍',label:'Reset view',t:'ACTION',run:()=>$('fit').click()},{ic:'☰',label:'Hide / show panel',t:'ACTION',run:toggleSide},
   {ic:'🗺',label:'Toggle real country borders',t:'ACTION',run:()=>{$('realB').checked=!$('realB').checked;$('realB').onchange()}},
   {ic:'🗾',label:'Toggle state / province borders',t:'ACTION',run:()=>{$('adm1Show').checked=!$('adm1Show').checked;$('adm1Show').onchange()}},
-  {ic:'🎉',label:'Host a party',t:'PARTY',run:()=>{showTab('party');hostParty()}});
+  {ic:'🎉',label:'Host a party',t:'PARTY',run:()=>{showTab('party');hostParty()}},{ic:'🚫',label:'Open ban list',t:'PARTY',run:()=>{showTab('party');$('banSec').scrollIntoView({block:'start'})}});
  Object.keys(THEMES).forEach(k=>c.push({ic:'🎨',label:'Theme: '+THEMES[k].n,t:'THEME',run:()=>applyTheme(k)}));
  ['Satellite','Terrain','Dark','Streets','Topo','Light','Blank'].forEach(b=>c.push({ic:'🗺',label:'Base map: '+b,t:'BASE',run:()=>{$('base').value=b;$('base').onchange();saveSettings()}}));return c}
 function cmdSearch(q){q=q.trim().toLowerCase();const res=[];const score=l=>{l=l.toLowerCase();const i=l.indexOf(q);return i<0?-1:i===0?0:1};
@@ -2046,7 +2106,144 @@ $('cmdk').addEventListener('mousedown',e=>{if(e.target===$('cmdk'))closeCmd()});
 /* ---------- restore saved region prefs ---------- */
 try{const pr=JSON.parse(localStorage.getItem('meridian_adm1'));if(pr){$('adm1Show').checked=!!pr.show;ADM1.show=!!pr.show;$('adm1Names').checked=pr.names!==false;$('adm1Tint').checked=!!pr.tint;if(pr.w)$('adm1W').value=pr.w;if(pr.c)$('adm1C').value=pr.c;$('snapA').checked=pr.snap!==false;
  if(pr.src&&pr.src!=='off'){$('adm1Src').value=pr.src;setTimeout(()=>loadAdm1(pr.src),800)}}}catch(e){}
+renderRgList();populateCountrySelect();
 setTimeout(()=>showTip('Tip: press Ctrl+K to search anything, G for states / provinces, right-click for menus.'),1500);
+
+
+/* ===================================================================== */
+/* ============================ v8: ban list ============================ */
+/* ===================================================================== */
+const BANKEY='meridian_bans',SEENKEY='meridian_seen',BSKEY='meridian_banset';
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let bans=lsGet(BANKEY,[]),seen=lsGet(SEENKEY,[]),banSet=Object.assign({showReason:true,reqId:true},lsGet(BSKEY,{}));
+if(!Array.isArray(bans))bans=[];if(!Array.isArray(seen))seen=[];
+bans=bans.filter(b=>b&&typeof b.h==='string'&&b.h.length>=8);seen=seen.filter(x=>x&&typeof x.h==='string');
+let sessionBans=new Map(),inheritedBans=new Set(),idOf={},lastBan=null,banDlgState=null;
+
+/* ---------- identity (private, stable per browser) ---------- */
+function cyrb53(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const hashId=mid=>cyrb53('mer-ban-v1:'+mid,1).toString(16).padStart(14,'0')+cyrb53('mer-ban-v1:'+mid,2).toString(16).padStart(14,'0');
+function myMid(){let m=null;try{m=localStorage.getItem('meridian_uid')}catch(e){}
+ if(!m||m.length<20){const a=new Uint8Array(16);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);m=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('meridian_uid',m)}catch(e){}}return m}
+const shortId=h=>String(h).replace(/^anon:/,'').slice(0,8);
+const isActive=b=>!b.until||b.until>Date.now();
+const activeHashes=()=>[...new Set([...bans.filter(isActive).map(b=>b.h),...sessionBans.keys()])];
+const fmtWhen=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function remain(ms){const m=Math.round(ms/60000);if(m<60)return Math.max(1,m)+' min';const h=Math.round(m/60);if(h<48)return h+' h';return Math.round(h/24)+' days'}
+const isPrivIp=ip=>/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|fc|fd|fe80|::1)/i.test(ip)||/\.local$/.test(ip);
+async function remoteAddr(c){try{const pc=c&&c.peerConnection;if(!pc)return null;const st=await pc.getStats();let pair=null;
+ st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId)});
+ if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&r.state==='succeeded'&&(r.nominated||r.selected))pair=r});if(!pair)return null;
+ const rc=st.get(pair.remoteCandidateId),lc=st.get(pair.localCandidateId);if(!rc||rc.candidateType==='relay'||(lc&&lc.candidateType==='relay'))return null;
+ const ip=rc.address||rc.ip;return ip&&!isPrivIp(ip)?ip:null}catch(e){return null}}
+const ipHashOf=async c=>{const ip=await remoteAddr(c);return ip?'i'+cyrb53('mer-ip:'+ip,3).toString(16):''};
+
+/* ---------- storage ---------- */
+function saveBans(){lsSet(BANKEY,bans);renderBans();broadcastBans()}
+function broadcastBans(){if(party&&role==='host')send({t:'bans',list:activeHashes()})}
+function banCheck(h,iph){return bans.find(b=>isActive(b)&&(b.h===h||(iph&&b.iph&&b.iph===iph)))||sessionBans.get(h)||null}
+function noteVisitor(h,u){if(!h||String(h).startsWith('anon:'))return;const i=seen.findIndex(x=>x.h===h);const e={h,name:u.name,color:u.color,t:Date.now(),n:(i>=0?(seen[i].n||0):0)+1};if(i>=0)seen.splice(i,1);seen.unshift(e);seen=seen.slice(0,150);lsSet(SEENKEY,seen);renderSeen()}
+
+/* ---------- enforcement (host) ---------- */
+async function joinGate(c,m){const name=cleanName(m.name),mid=String(m.mid||'');
+ if(mid.length<16&&banSet.reqId){refuse(c,{kind:'old',reason:'This Meridian file is out of date and cannot present an ID. Open the latest version and try again.',until:0},name);return {ok:false}}
+ const h=mid.length>=16?hashId(mid):'anon:'+c.peer;
+ const iph=bans.some(b=>b.iph&&isActive(b))?await ipHashOf(c):'';
+ const b=banCheck(h,iph);if(b){denyBanned(c,b,name);return {ok:false}}
+ return {ok:true,h,iph}}
+function refuse(c,msg,name){sendTo(c,Object.assign({t:'banned'},msg));setTimeout(()=>{conns=conns.filter(x=>x!==c);try{c.close()}catch(e){}},700);toast('Refused '+name+' — '+(msg.kind==='old'?'old version':'banned'),3500)}
+function denyBanned(c,b,name){if(!b.inherited){b.attempts=(b.attempts||0)+1;b.lastAttempt=Date.now();b.lastName=name;lsSet(BANKEY,bans);renderBans()}
+ refuse(c,{reason:banSet.showReason?(b.reason||''):'',until:b.until||0},name);toast('🚫 Blocked '+name+' — they are on your ban list',4000)}
+function kickBanned(pid,reason,until){const c=conns.find(x=>x.peer===pid);if(!c)return;sendTo(c,{t:'banned',reason:banSet.showReason?reason:'',until:until||0});setTimeout(()=>{try{c.close()}catch(e){}dropConn(c)},500)}
+
+/* ---------- banned person's side ---------- */
+function showBanNotice(m){m=m||{};const old=m.kind==='old';$('bnTitle').textContent=old?'Update needed':"You can't join this party";
+ const lines=[];if(old)lines.push(esc(m.reason||'This version cannot join.'));else{lines.push('The host has banned you from this party.');if(m.reason)lines.push('<b>Reason:</b> '+esc(m.reason));
+  lines.push(m.until?'<b>Expires:</b> '+esc(fmtWhen(m.until))+' (in '+remain(m.until-Date.now())+')':'This ban has no end date. The host can lift it at any time.')}
+ $('bnBody').innerHTML=lines.join('<br>');$('banNotice').style.display='flex';try{localStorage.removeItem('meridian_lastparty')}catch(e){}showRejoin()}
+function onBannedMsg(m){lastBan=m;if(pendingJoin){pendingJoin('banned')}else{showBanNotice(m);leaveParty(true)}}
+$('bnOk').onclick=()=>{$('banNotice').style.display='none'};
+
+/* ---------- ban dialog ---------- */
+async function openBanDlg(o){const st=banDlgState={mode:'new',pid:o.pid||null,h:null,name:'',color:'#9aa3ad',iph:''};
+ $('banManual').style.display='none';$('banIpWrap').style.display='none';$('banIp').checked=false;$('banReason').value='';$('banDur').value='0';const keep=$('banKeepOpt');keep.hidden=true;keep.disabled=true;
+ $('banTitle').textContent='BAN FROM PARTY';$('banOk').textContent='🚫 Ban';
+ if(o.pid){const u=users[o.pid],id=idOf[o.pid];if(!u)return toast('That person already left');
+  if(!id||!id.h||String(id.h).startsWith('anon:'))return toast('This person has no ID (old version) — use ✖ Remove instead');
+  st.h=id.h;st.name=u.name;st.color=u.color;const ex=bans.find(b=>b.h===st.h);if(ex){st.mode='edit';$('banReason').value=ex.reason||''}
+  const c=conns.find(x=>x.peer===o.pid);st.iph=c?await ipHashOf(c):'';if(st.iph){$('banIpWrap').style.display='flex'}}
+ else if(o.edit){const b=bans.find(x=>x.h===o.edit);if(!b)return;st.mode='edit';st.h=b.h;st.name=b.name;st.color=b.color||'#9aa3ad';st.iph=b.iph||'';
+  $('banReason').value=b.reason||'';keep.hidden=false;keep.disabled=false;$('banDur').value='keep';$('banTitle').textContent='EDIT BAN';$('banOk').textContent='💾 Save';
+  if(b.iph){$('banIpWrap').style.display='flex';$('banIp').checked=true}}
+ else if(o.h){st.h=o.h;st.name=o.name||'Unknown';st.color=o.color||'#9aa3ad'}
+ else if(o.manual){st.mode='manual';$('banManual').style.display='block';$('banId').value='';$('banNameIn').value='';$('banTitle').textContent='ADD BY ID'}
+ $('banWho').innerHTML=st.mode==='manual'?'Paste a person\'s ID (from “Copy ID” in Recent visitors or an exported list).':`<span class="dot" style="background:${esc(st.color)}"></span><b>${esc(st.name)}</b><small style="color:var(--mut)">ID ${esc(shortId(st.h))}</small>`;
+ $('banDlg').style.display='flex'}
+function closeBanDlg(){$('banDlg').style.display='none';banDlgState=null}
+$('banCancel').onclick=closeBanDlg;$('banDlg').addEventListener('mousedown',e=>{if(e.target===$('banDlg'))closeBanDlg()});
+$('banOk').onclick=()=>{const st=banDlgState;if(!st)return;let h=st.h,name=st.name;
+ if(st.mode==='manual'){h=$('banId').value.trim().toLowerCase();if(!/^[0-9a-f]{28}$/.test(h))return toast('Enter the full 28-character ID');name=$('banNameIn').value.trim()||'Unknown person'}
+ const ex=bans.find(b=>b.h===h),dv=$('banDur').value;let until=0;if(dv==='keep'&&ex)until=ex.until||0;else if(+dv)until=Date.now()+(+dv);
+ const reason=$('banReason').value.trim().slice(0,120),iph=$('banIp').checked?(st.iph||(ex&&ex.iph)||''):'';
+ if(ex){ex.reason=reason;ex.until=until;ex.iph=iph;if(st.mode==='manual'&&name)ex.name=name}
+ else bans.unshift({h,name,color:st.color,reason,at:Date.now(),until,by:myProf().name,iph,attempts:0});
+ saveBans();if(st.pid)kickBanned(st.pid,reason,until);closeBanDlg();toast(ex&&st.mode!=='new'?'Ban updated':'🚫 '+name+' banned'+(until?' for '+remain(until-Date.now()):''))};
+
+/* ---------- list rendering ---------- */
+function banLine(b){const act=isActive(b);const when=b.at?'banned '+fmtWhen(b.at)+(b.by?' by '+esc(b.by):''):'';
+ const dur=!b.until?'permanent':act?'expires in '+remain(b.until-Date.now()):'expired '+fmtWhen(b.until);
+ const att=b.attempts?` · blocked ${b.attempts}×${b.lastAttempt?' (last '+esc(fmtWhen(b.lastAttempt))+(b.lastName&&b.lastName!==b.name?' as “'+esc(b.lastName)+'”':'')+')':''}`:'';
+ return [b.reason?'“'+esc(b.reason)+'”':'No reason given',when,dur+(b.iph?' · +network':'')+att].filter(Boolean).join('<br>')}
+function renderBans(){const q=$('banSearch').value.trim().toLowerCase();const act=bans.filter(isActive).length;$('banCount').textContent=act+(bans.length>act?' / '+bans.length:'');
+ const list=bans.filter(b=>!q||(b.name||'').toLowerCase().includes(q)||(b.lastName||'').toLowerCase().includes(q)||b.h.includes(q)||(b.reason||'').toLowerCase().includes(q)).sort((a,b)=>(isActive(b)-isActive(a))||((b.at||0)-(a.at||0)));
+ let html=list.map(b=>`<div class="banrow${isActive(b)?'':' exp'}" data-h="${esc(b.h)}"><span class="dot" style="background:${esc(b.color||'#9aa3ad')};margin-top:3px"></span><div class="bi"><b>${esc(b.name||'Unknown')}</b> <small style="color:var(--mut)">#${esc(shortId(b.h))}</small>${!b.until?'<span class="bchip perm">PERMANENT</span>':isActive(b)?'<span class="bchip temp">TEMPORARY</span>':'<span class="bchip old">EXPIRED</span>'}<div class="bs">${banLine(b)}</div></div><div class="bb"><button class="ok" data-a="unban" title="Remove from the ban list — they can join again">✔ Unban</button><button data-a="edit" title="Change reason / duration">✎</button><button data-a="copy" title="Copy this person's ID">⧉</button></div></div>`).join('');
+ [...sessionBans.values()].forEach(b=>{html+=`<div class="banrow" data-h="${esc(b.h)}" data-s="1"><span class="dot" style="background:#7d8aa3;margin-top:3px"></span><div class="bi"><b>${esc(b.name)}</b> <small style="color:var(--mut)">#${esc(shortId(b.h))}</small><span class="bchip inh">THIS SESSION</span><div class="bs">Banned by the previous host and still enforced while you host this party.</div></div><div class="bb"><button class="ok" data-a="unban">✔ Unban</button></div></div>`});
+ $('banList').innerHTML=html||`<div class="netinfo">${bans.length?'No matches.':'Nobody is banned. Use 🚫 next to a person in the party, or ban someone from Recent visitors.'}</div>`}
+function renderSeen(){const q=$('seenSearch').value.trim().toLowerCase();const list=seen.filter(x=>!q||x.name.toLowerCase().includes(q)).slice(0,60);$('seenCount').textContent='('+seen.length+')';
+ $('seenList').innerHTML=list.map(x=>{const b=banCheck(x.h,'');return `<div class="banrow" data-h="${esc(x.h)}"><span class="dot" style="background:${esc(x.color||'#9aa3ad')};margin-top:3px"></span><div class="bi"><b>${esc(x.name)}</b> <small style="color:var(--mut)">#${esc(shortId(x.h))}</small>${b?'<span class="bchip perm">BANNED</span>':''}<div class="bs">last here ${esc(fmtWhen(x.t))} · joined ${x.n||1}×</div></div><div class="bb">${b?'<button class="ok" data-a="unban">✔ Unban</button>':'<button data-a="ban" class="danger">🚫 Ban</button>'}<button data-a="copy" title="Copy this person\'s ID">⧉</button></div></div>`}).join('')||'<div class="netinfo">People who join your parties will appear here.</div>'}
+function unban(h,sess){let name='Person';if(sess){const b=sessionBans.get(h);if(b)name=b.name;sessionBans.delete(h)}else{const b=bans.find(x=>x.h===h);if(b)name=b.name;bans=bans.filter(x=>x.h!==h)}
+ saveBans();renderSeen();toast('✔ '+name+' was taken off the ban list — they can join again')}
+function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>prompt('Copy this:',t))}
+$('banList').addEventListener('click',e=>{const btn=e.target.closest('button'),row=e.target.closest('.banrow');if(!btn||!row)return;const h=row.dataset.h,a=btn.dataset.a;
+ if(a==='unban')unban(h,!!row.dataset.s);else if(a==='edit')openBanDlg({edit:h});else if(a==='copy')copyText(h,'ID copied')});
+$('seenList').addEventListener('click',e=>{const btn=e.target.closest('button'),row=e.target.closest('.banrow');if(!btn||!row)return;const h=row.dataset.h,a=btn.dataset.a,x=seen.find(s=>s.h===h);
+ if(a==='unban')unban(h,sessionBans.has(h)&&!bans.some(b=>b.h===h));else if(a==='ban'&&x)openBanDlg({h:x.h,name:x.name,color:x.color});else if(a==='copy')copyText(h,'ID copied')});
+$('banSearch').oninput=renderBans;$('seenSearch').oninput=renderSeen;
+$('banAdd').onclick=()=>openBanDlg({manual:true});
+$('banClearExp').onclick=()=>{const n=bans.filter(b=>!isActive(b)).length;if(!n)return toast('No expired bans');bans=bans.filter(isActive);saveBans();toast('Cleared '+n+' expired ban'+(n>1?'s':''))};
+$('banAll').onclick=()=>{const n=bans.length+sessionBans.size;if(!n)return toast('The ban list is already empty');if(!confirm('Unban all '+n+' people? They will all be able to join your parties again.'))return;bans=[];sessionBans=new Map();saveBans();toast('Ban list cleared')};
+$('banExport').onclick=()=>{if(!bans.length)return toast('Nothing to export');download('meridian-bans.json',JSON.stringify({meridianBans:1,bans}),'application/json');toast('Exported '+bans.length+' ban'+(bans.length>1?'s':''))};
+$('banImport').onclick=()=>$('banFile').click();
+$('banFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),arr=Array.isArray(o)?o:o.bans;if(!Array.isArray(arr))throw new Error('bad file');let n=0;
+  arr.forEach(b=>{if(!b||typeof b.h!=='string'||!/^[0-9a-f]{28}$/i.test(b.h))return;const h=b.h.toLowerCase(),ex=bans.find(x=>x.h===h),nb={h,name:String(b.name||'Unknown').slice(0,30),color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#9aa3ad',reason:String(b.reason||'').slice(0,120),at:+b.at||Date.now(),until:+b.until||0,by:String(b.by||'').slice(0,20),iph:typeof b.iph==='string'?b.iph.slice(0,30):'',attempts:+b.attempts||0};
+   if(!ex){bans.push(nb);n++}else if(nb.at>(ex.at||0)){Object.assign(ex,nb)}});
+  saveBans();toast('Imported '+n+' new ban'+(n===1?'':'s'))}catch(err){toast('That is not a valid ban list file')}};r.readAsText(f);e.target.value=''};
+$('banShowReason').checked=banSet.showReason;$('banReqId').checked=banSet.reqId;
+$('banShowReason').onchange=$('banReqId').onchange=()=>{banSet.showReason=$('banShowReason').checked;banSet.reqId=$('banReqId').checked;lsSet(BSKEY,banSet)};
+setInterval(()=>{if(bans.some(b=>b.until))renderBans()},30000);
+myMid();renderBans();renderSeen();
+
+
+/* ===================================================================== */
+/* ===== v9: reliable sync UI, activity log, focus/visibility safety ===== */
+/* ===================================================================== */
+function ackOp(op){let ch=false;outbox.forEach((e,k)=>{if(e.op===op){outbox.delete(k);ch=true}});if(ch)updateSyncUI()}
+function resendOutbox(){if(role!=='guest'||!hostConn||!hostConn.open)return;outbox.forEach(e=>sendTo(hostConn,e.msg))}
+function updateSyncUI(){const el=$('syncStat');if(!el)return;if(!party){el.textContent='';el.className='syncstat';updateModebar();return}
+ const n=outbox.size,off=role==='guest'&&(!hostConn||!hostConn.open||recovering);
+ el.className='syncstat '+(off?'bad':n?'busy':'ok');
+ el.textContent=off?'⚠ Offline — '+(n?n+' change'+(n>1?'s':'')+' will sync when you reconnect':'reconnecting…'):n?'⟳ Syncing '+n+' change'+(n>1?'s':'')+'…':'✔ All changes synced';
+ updateModebar()}
+{const o=updateNetInfo;updateNetInfo=function(){o();updateSyncUI()}}
+function logAct(t){const l=$('chatLog');if(!l)return;const d=document.createElement('div');d.className='sys';d.textContent='• '+t;l.appendChild(d);while(l.children.length>200)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}
+$('syncNow').onclick=async()=>{if(!party)return toast('Not in a party');
+ if(role==='guest'){resendOutbox();sendTo(hostConn,{t:'resync'});toast('Re-syncing with the host…')}
+ else{const p=await packState();conns.forEach(c=>sendTo(c,{t:'full',state:p,clock,mv:marksVer,fv:foldersVer,users}));toast('Pushed the current map to everyone')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!party)return;lastPong=Date.now();
+ if(role==='guest'){sendTo(hostConn,{t:'ping',ts:performance.now(),rtt:rttS==null?null:Math.round(rttS),path:myPath});resendOutbox()}updateSyncUI()});
+window.addEventListener('blur',()=>{shiftDown=false});
 
 /* ================= init ================= */
 try{const s=localStorage.getItem('meridian_autosave');if(s){const o=JSON.parse(s);if((o.i&&o.i.length)||(o.m&&o.m.length))restore(s,true)}}catch(e){}
